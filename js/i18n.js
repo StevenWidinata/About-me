@@ -125,6 +125,8 @@ const ID = {
   'Games · Typing': 'Game · Mengetik',
   'Open the door to Sketchy': 'Buka pintu ke Sketchy',
   'Games · Multiplayer': 'Game · Multipemain',
+  'Open the door to Xentinel': 'Buka pintu ke Xentinel',
+  'Games · Brain battles': 'Game · Adu otak',
   'Turn to the previous project': 'Putar ke proyek sebelumnya',
   'Turn to the next project': 'Putar ke proyek berikutnya',
   'Open the ticket booth to Reelo': 'Buka loket tiket ke Reelo',
@@ -134,11 +136,13 @@ const ID = {
   'Shift, the Glitch Type pangolin. Say hi and open the door': 'Shift, trenggiling Glitch Type. Sapa dan buka pintunya',
   'The Sketchy raccoon. Say hi and open the door': 'Rakun Sketchy. Sapa dan buka pintunya',
   'Reelo, the film reel. Say hi and open the booth': 'Reelo, si gulungan film. Sapa dan buka loketnya',
+  'Pip, the Xentinel penguin. Say hi and open the door': 'Pip, penguin Xentinel. Sapa dan buka pintunya',
   'Mew! Press start.': 'Meong! Tekan start.',
   "Hi, I'm Ping. Pick a game, any game.": 'Hai, aku Ping. Pilih game, game apa saja.',
   'Ready? Type fast.': 'Siap? Mengetik yang cepat.',
   "Draw badly. I'll judge.": 'Gambar asal saja. Aku yang menilai.',
   'Roll it!': 'Mulai putar!',
+  "I'm Pip. I keep score.": 'Aku Pip. Aku yang pegang skor.',
   'Get the app': 'Unduh aplikasinya',
   'An Android app that keeps your TikTok streaks alive and counts the reels you watch on TikTok, YouTube Shorts and Instagram, with a pixel mascot that gets tired the more you scroll.':
     'Aplikasi Android yang menjaga streak TikTok kamu tetap menyala dan menghitung reels yang kamu tonton di TikTok, YouTube Shorts, dan Instagram, dengan maskot pixel yang makin lelah setiap kamu scroll.',
@@ -152,7 +156,10 @@ const ID = {
   'Turns your notes and PDFs into AI quizzes that explain every answer.': 'Mengubah catatan dan PDF menjadi kuis AI yang menjelaskan setiap jawaban.',
   'One launchpad for AI tools: write a prompt once, send it to any AI.': 'Satu peluncur untuk alat AI: tulis prompt sekali, kirim ke AI mana pun.',
   'A phone-friendly list of 60+ daily web games, with tier lists.': 'Daftar 60+ game web harian yang nyaman di HP, lengkap dengan tier list.',
-  'Bookkeeping for a small shop: stock, sales, debts and monthly reports.': 'Pembukuan untuk toko kecil: stok, penjualan, hutang, dan laporan bulanan.',
+  'The website of Toko Usaha Baru, an electronics shop in Pasar Jatinegara, plus its bookkeeping app.':
+    'Situs Toko Usaha Baru, toko elektronik di Pasar Jatinegara, beserta aplikasi pembukuannya.',
+  'Visit the Toko Usaha Baru website': 'Kunjungi situs Toko Usaha Baru',
+  'View the code of the Usaha Baru bookkeeping app': 'Lihat kode aplikasi pembukuan Usaha Baru',
   'Code ↗': 'Kode ↗',
   'Team': 'Tim',
   "Every project I've made, hung in a 3D gallery.": 'Semua proyek saya, dipajang di galeri 3D.',
@@ -190,6 +197,12 @@ const ID = {
   'Pen, fill bucket and undo, with mouse, finger or stylus': 'Pena, ember cat, dan undo, pakai mouse, jari, atau stylus',
   'Every drawing replays as a timelapse at the end': 'Setiap gambar diputar ulang sebagai timelapse di akhir',
   'Guessers never receive the word, so nobody can peek': 'Penebak tidak pernah menerima katanya, jadi tidak ada yang bisa mengintip',
+  'Party brain games inspired by the Indonesian TV show Clash of Champions, hosted by Pip the penguin. Mental math, memory, logic and spatial battles to play alone or pass one device around a room. Fan-made and free.':
+    'Game adu otak untuk ramai-ramai, terinspirasi acara TV Clash of Champions dan dipandu Pip si penguin. Adu hitung cepat, daya ingat, logika, dan spasial, untuk main sendiri atau gantian satu perangkat bersama teman. Buatan penggemar dan gratis.',
+  '22 games, each with its own rules in English and Bahasa Indonesia': '22 game, masing-masing dengan aturannya sendiri dalam bahasa Inggris dan Bahasa Indonesia',
+  'Difficulty reads as depth: Shallow, Mid and Deep': 'Tingkat kesulitan dibaca sebagai kedalaman: Dangkal, Sedang, dan Dalam',
+  'Pass one device around with buzzer keys and a live scoreboard': 'Gantian satu perangkat dengan tombol buzzer dan papan skor langsung',
+  'No account: settings and best scores stay in your browser': 'Tanpa akun: pengaturan dan skor terbaik tersimpan di browsermu',
 
   // at a glance
   'At a glance': 'Sekilas',

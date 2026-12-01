@@ -30,6 +30,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&text=GLITCH_YPE&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600&text=Sketchy&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Jersey+15&text=ReloAdmitn%20&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,90,600&text=Xentil&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script>
     // Decide whether the 3D intro plays (once per session, not for #links or reduced motion)
@@ -136,7 +137,7 @@
       <section class="stats" aria-label="At a glance">
         <div class="container">
           <ul class="stats__row" role="list">
-            <li class="stat reveal"><p class="stat__num">11</p><p class="stat__label">Live projects online</p></li>
+            <li class="stat reveal"><p class="stat__num">13</p><p class="stat__label">Live projects online</p></li>
             <li class="stat reveal"><p class="stat__num">9</p><p class="stat__label">Schools at the tournament I ran</p></li>
             <li class="stat reveal"><p class="stat__num">4</p><p class="stat__label">Campus roles at BINUS</p></li>
           </ul>
@@ -378,6 +379,101 @@
             </div>
             <div class="slot slot--live">
               <span class="sconce" aria-hidden="true"></span>
+              <button class="mascot mascot--pip" type="button" data-mascot="pip" aria-label="Pip, the Xentinel penguin. Say hi and open the door">
+                <!-- Pip from Xentinel's own Pip.tsx, standing on an ice floe -->
+                <svg class="pip" viewBox="0 0 200 262" aria-hidden="true" focusable="false">
+                  <defs><clipPath id="pip-belly"><path d="M100 18C58 18 36 58 36 118c0 64 26 108 64 108s64-44 64-108C164 58 142 18 100 18Z"/></clipPath></defs>
+                  <path d="M22 240 40 228h122l22 12-12 16H36Z" fill="#E3F2F3"/>
+                  <path d="M36 256h136l12-16-6 0-10 10H40l-18-10Z" fill="#9CCBE8"/>
+                  <g class="pip-body">
+                    <ellipse cx="80" cy="229" rx="19" ry="8" fill="#F2A43A"/>
+                    <ellipse cx="120" cy="229" rx="19" ry="8" fill="#F2A43A"/>
+                    <path class="pip-ink" d="M48 118C28 132 19 160 23 188c11-8 23-30 30-52Z" fill="#0C1F29"/>
+                    <g class="pip-fl-r"><path class="pip-ink" d="M152 118c20 14 29 42 25 70-11-8-23-30-30-52Z" fill="#0C1F29"/></g>
+                    <path class="pip-ink" d="M100 18C58 18 36 58 36 118c0 64 26 108 64 108s64-44 64-108C164 58 142 18 100 18Z" fill="#0C1F29"/>
+                    <path d="M66 50c-14 20-20 50-18 80 4-22 10-48 26-70Z" fill="#fff" opacity=".07"/>
+                    <g clip-path="url(#pip-belly)">
+                      <circle cx="80" cy="86" r="25" fill="#F4FAFA"/>
+                      <circle cx="120" cy="86" r="25" fill="#F4FAFA"/>
+                      <path d="M100 96c-30 0-40 34-38 66 2 34 18 54 38 54s36-20 38-54c2-32-8-66-38-66Z" fill="#F4FAFA"/>
+                      <path d="M138 150c-2 36-16 62-38 66 30 6 44-30 44-60Z" fill="#D6E4EF"/>
+                    </g>
+                    <ellipse cx="65" cy="108" rx="8" ry="5" fill="#FF8A8F" opacity=".45"/>
+                    <ellipse cx="135" cy="108" rx="8" ry="5" fill="#FF8A8F" opacity=".45"/>
+                    <g class="pip-eyes">
+                      <ellipse cx="84" cy="87" rx="7.5" ry="9" fill="#0C1F29"/>
+                      <ellipse cx="116" cy="87" rx="7.5" ry="9" fill="#0C1F29"/>
+                      <circle cx="86.5" cy="83.5" r="2.6" fill="#fff"/>
+                      <circle cx="118.5" cy="83.5" r="2.6" fill="#fff"/>
+                    </g>
+                    <path d="M87 103q13-8 26 0-8 15-13 15t-13-15Z" fill="#F2A43A"/>
+                    <path d="M90 105q10 4 20 0" fill="none" stroke="#C97C1F" stroke-width="1.5" stroke-linecap="round"/>
+                    <g fill="#D42B34">
+                      <path d="M42 124q58 26 116 0l2 16q-60 28-120 0Z"/>
+                      <path d="M44 131q56 24 113 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+                      <path d="M120 142c5 18 8 34 6 52l-15-2c2-16 0-32-5-46Z"/>
+                      <path d="M120 142c5 18 8 34 6 52l-7-1c2-17 0-33-5-48Z" fill="#000" opacity=".16"/>
+                      <path d="M113 192l-1 7M118 193v7M123 193l1 7" stroke="#D42B34" stroke-width="2.4" stroke-linecap="round"/>
+                    </g>
+                  </g>
+                </svg>
+                <span class="bubble" aria-hidden="true"></span>
+              </button>
+              <button class="door door--xentinel" type="button" data-project="xentinel" aria-label="Open the door to Xentinel">
+                <span class="door__frame">
+                  <span class="door__inside" style="background-image: url('assets/covers/xentinel.jpg')"></span>
+                  <span class="door__leaf">
+                    <!-- the Antarctic ice edge: low sun, the iceberg's tip above water and most of it below, getting darker with depth -->
+                    <svg class="door__art" viewBox="0 0 100 180" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="xn-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F2C38"/><stop offset=".74" stop-color="#2E6470"/><stop offset="1" stop-color="#E6CB92"/></linearGradient>
+                        <linearGradient id="xn-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D8495"/><stop offset=".3" stop-color="#0B3D66"/><stop offset=".72" stop-color="#072645"/><stop offset="1" stop-color="#04162A"/></linearGradient>
+                        <linearGradient id="xn-fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                        <mask id="xn-deep"><rect y="78" width="100" height="74" fill="url(#xn-fade)"/></mask>
+                      </defs>
+                      <rect width="100" height="78" fill="url(#xn-sky)"/>
+                      <circle cx="32" cy="78" r="6" fill="#FBEEC4"/>
+                      <rect y="78" width="100" height="102" fill="url(#xn-sea)"/>
+                      <path d="M25 78h6l-12 70h-7zM39 78h3l-3 56h-5z" fill="#BFE9EE" opacity=".09"/>
+                      <g mask="url(#xn-deep)">
+                        <path d="M52 78 44 96l14 8 6-26z" fill="#9FD8DF" fill-opacity=".55"/>
+                        <path d="m64 78-6 26 18 6 6-32z" fill="#86CCD6" fill-opacity=".5"/>
+                        <path d="m82 78-6 32 14-4 4-28z" fill="#5FB0BF" fill-opacity=".5"/>
+                        <path d="m44 96-4 22 22 10-4-24z" fill="#5FB0BF" fill-opacity=".45"/>
+                        <path d="m58 104 4 24 22 2 6-24-14-4z" fill="#3D8C9E" fill-opacity=".45"/>
+                        <path d="m40 118 8 22 24 4 18-14-28-2z" fill="#2E7A8C" fill-opacity=".4"/>
+                      </g>
+                      <path d="m52 78 5-12 8-6 6 4-3 14z" fill="#FDF1E0"/>
+                      <path d="m65 60 10-2 9 1-5 4-11 1z" fill="#F2F8FC"/>
+                      <path d="m68 64 11-1 2 15H67z" fill="#E3F2F3"/>
+                      <path d="m79 63 5-4 6 6 5 7 3 6H81z" fill="#9CCBE8"/>
+                      <path d="M52.5 77.5 57 66l8-6 10-2" fill="none" stroke="#F2C47A" stroke-width=".8" stroke-linejoin="round" stroke-linecap="round"/>
+                      <path d="M0 78h100" stroke="#E8F6F6" stroke-opacity=".6" stroke-width=".7"/>
+                      <path d="M25 81.5h14M28 84.5h8M30 87.5h4" stroke="#FBEEC4" stroke-width=".6" stroke-linecap="round" opacity=".5"/>
+                      <g stroke="#CFE5F3" stroke-width=".5" opacity=".4"><path d="M10 96v72M8 96h4M8 120h4M8 144h4M8 168h4"/></g>
+                      <g fill="#9CCBE8" opacity=".5">
+                        <path d="M58 150c2-1.6 4-1.6 6 0-2 1.6-4 1.6-6 0zm6 0 2-1.4v2.8z"/>
+                        <path d="M67 146c2-1.6 4-1.6 6 0-2 1.6-4 1.6-6 0zm6 0 2-1.4v2.8z"/>
+                        <path d="M66 155c2-1.6 4-1.6 6 0-2 1.6-4 1.6-6 0zm6 0 2-1.4v2.8z"/>
+                        <path d="M75 151c2-1.6 4-1.6 6 0-2 1.6-4 1.6-6 0zm6 0 2-1.4v2.8z"/>
+                        <path d="M74 160c2-1.6 4-1.6 6 0-2 1.6-4 1.6-6 0zm6 0 2-1.4v2.8z"/>
+                      </g>
+                      <g fill="#fff" opacity=".3"><circle cx="22" cy="112" r=".6"/><circle cx="31" cy="131" r=".5"/><circle cx="18" cy="158" r=".6"/><circle cx="46" cy="166" r=".5"/><circle cx="86" cy="140" r=".6"/><circle cx="36" cy="150" r=".4"/></g>
+                    </svg>
+                    <span class="door__plate">
+                      <!-- the Xentinel logo mark -->
+                      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C16 4 8 18 8 34c0 16 10 26 24 26s24-10 24-26C56 18 48 4 32 4Z" fill="#0C1F29"/><circle cx="24" cy="28" r="9" fill="#F4FAFA"/><circle cx="40" cy="28" r="9" fill="#F4FAFA"/><ellipse cx="32" cy="44" rx="14" ry="13" fill="#F4FAFA"/><circle cx="25" cy="29" r="3.5" fill="#0C1F29"/><circle cx="39" cy="29" r="3.5" fill="#0C1F29"/><path d="M27 36q5-3 10 0q-5 7-10 0Z" fill="#F2A43A"/><path d="M10 42q22 9 44 0v7q-22 9-44 0Z" fill="#D42B34"/></svg>
+                      Xentinel
+                    </span>
+                    <span class="door__knob"></span>
+                  </span>
+                </span>
+                <span class="door__spill" aria-hidden="true"></span>
+              </button>
+              <div class="caption"><h3>Xentinel</h3><p><span class="caption__dot" aria-hidden="true"></span>Games · Brain battles</p></div>
+            </div>
+            <div class="slot slot--live">
+              <span class="sconce" aria-hidden="true"></span>
               <button class="mascot mascot--reelo" type="button" data-mascot="reelo" aria-label="Reelo, the film reel. Say hi and open the booth">
                 <span class="mascot__sprite" aria-hidden="true"></span>
                 <span class="bubble" aria-hidden="true"></span>
@@ -423,10 +519,13 @@
               <span class="more__name">Game Finder</span>
               <span class="more__desc">A phone-friendly list of 60+ daily web games, with tier lists.</span>
               <span class="more__go">Live ↗</span></a></li>
-            <li class="reveal"><a class="more__link" href="https://github.com/StevenWidinata/usaha-baru" target="_blank" rel="noopener">
+            <li class="reveal"><div class="more__link more__link--duo">
               <span class="more__name">Usaha Baru</span>
-              <span class="more__desc">Bookkeeping for a small shop: stock, sales, debts and monthly reports.</span>
-              <span class="more__go">Code ↗</span></a></li>
+              <span class="more__desc">The website of Toko Usaha Baru, an electronics shop in Pasar Jatinegara, plus its bookkeeping app.</span>
+              <span class="more__go more__go--duo">
+                <a href="https://usaha-baru-mu.vercel.app" target="_blank" rel="noopener" aria-label="Visit the Toko Usaha Baru website">Live ↗</a>
+                <a href="https://github.com/StevenWidinata/usaha-baru" target="_blank" rel="noopener" aria-label="View the code of the Usaha Baru bookkeeping app">Code ↗</a>
+              </span></div></li>
             <li class="reveal"><a class="more__link" href="https://acel-academy.vercel.app" target="_blank" rel="noopener">
               <span class="more__name">Acel Academy <small class="more__team">Team</small></span>
               <span class="more__desc">A course platform whose AI tutor guides you with hints instead of answers.</span>

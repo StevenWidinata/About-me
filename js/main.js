@@ -226,6 +226,22 @@ const PROJECTS = {
     ],
     tech: ['React', 'TypeScript', 'Supabase Realtime', 'Vercel Functions', 'Canvas 2D'],
   },
+  xentinel: {
+    name: 'Xentinel',
+    kind: 'Games · Brain battles',
+    img: 'assets/covers/xentinel.jpg',
+    host: 'xentinel-ten.vercel.app',
+    url: 'https://xentinel-ten.vercel.app',
+    code: 'https://github.com/StevenWidinata/xentinel',
+    desc: 'Party brain games inspired by the Indonesian TV show Clash of Champions, hosted by Pip the penguin. Mental math, memory, logic and spatial battles to play alone or pass one device around a room. Fan-made and free.',
+    points: [
+      '22 games, each with its own rules in English and Bahasa Indonesia',
+      'Difficulty reads as depth: Shallow, Mid and Deep',
+      'Pass one device around with buzzer keys and a live scoreboard',
+      'No account: settings and best scores stay in your browser',
+    ],
+    tech: ['React', 'TypeScript', 'React Router', 'Zustand', 'View Transitions API'],
+  },
   reelo: {
     name: 'Reelo',
     kind: 'Android app · Habits',
@@ -446,6 +462,7 @@ const Room = (() => {
     shift: { blink: 1, trick: [...range(3, 10), ...range(3, 10), 2, 2, 2, 2], fps: 12, end: 2, line: 'Ready? Type fast.' },
     reelo: { blink: 1, trick: [2, 2, 2, 2, 2, 2, 2, 2, 2], fps: 10, end: 2, line: 'Roll it!' },
     raccoon: { line: "Draw badly. I'll judge." },
+    pip: { blink: 'eyes', line: "I'm Pip. I keep score." },
   };
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const mascots = $$('.mascot');
@@ -484,7 +501,12 @@ const Room = (() => {
     const blink = () => {
       const pick = mascots.filter((m) => CAST[m.dataset.mascot].blink != null && !m.classList.contains('is-trick'));
       const m = pick[Math.floor(Math.random() * pick.length)];
-      if (inView && m && !busy) { frame(m, CAST[m.dataset.mascot].blink); setTimeout(() => frame(m, 0), 140); }
+      const b = m && CAST[m.dataset.mascot].blink;
+      // sprite mascots swap to a blink frame; drawn ones (Pip) close their eyes with a class
+      if (inView && m && !busy) {
+        if (b === 'eyes') { m.classList.add('is-blink'); setTimeout(() => m.classList.remove('is-blink'), 140); }
+        else { frame(m, b); setTimeout(() => frame(m, 0), 140); }
+      }
       setTimeout(blink, 1200 + Math.random() * 2600);
     };
     setTimeout(blink, 1500);
