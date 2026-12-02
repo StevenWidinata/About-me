@@ -393,8 +393,9 @@ const castOf = (mascot) => (mascot ? CAST[mascot.dataset.mascot] : null);
 
 /* ---------- Entrances: every door opens its own way ----------
    short: clicking the door (about 1.2 s). long: clicking its mascot (2 to 2.5 s), and the mascot leads you in.
-   Each entrance gets { id, door, mascot, cast } and resolves when the doorway may grow to fill the screen.
-   An entrance can also give `portal(ctx)` (keyframes for that growth) and `reset(ctx)` (undo on the way back). */
+   Each entrance gets a ctx { id, door, mascot, cast, ... } and resolves when the doorway may grow to fill the screen.
+   It can also give `portal(ctx)` (keyframes for that growth) and `portalEase`. Everything an entrance adds
+   through the helpers below is undone on the way back out. */
 const greetFirst = async ({ mascot, cast }) => {
   if (!mascot || !cast) return;
   $('.bubble', mascot).textContent = t(cast.line);
@@ -407,8 +408,226 @@ const ENTRANCE_DEFAULT = {
   short: swingOpen,
   long: async (ctx) => { await greetFirst(ctx); await swingOpen(ctx); },
 };
+
+// helpers the entrances share
+const fxEl = (ctx, cls, parent) => {
+  const e = document.createElement('span');
+  e.className = cls;
+  e.setAttribute('aria-hidden', 'true');
+  parent.append(e);
+  ctx.fx.push(e);
+  return e;
+};
+const addCls = (ctx, el, cls) => { el.classList.add(cls); ctx.classes.push([el, cls]); };
+const mAnim = (ctx, kf, opts) => { const a = ctx.mascot.animate(kf, { fill: 'forwards', ...opts }); a.persist(); ctx.anims.push(a); return a; };
+const loopFrames = (ctx, frames, fps) => {
+  if (!ctx.mascot) return () => {};
+  let i = 0;
+  const id = setInterval(() => spriteFrame(ctx.mascot, frames[i++ % frames.length]), 1000 / fps);
+  const stop = () => clearInterval(id);
+  ctx.stops.push(stop);
+  return stop;
+};
+const centre = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; };
+const frameRect = (ctx) => $('.door__frame', ctx.door).getBoundingClientRect();
+const say = (ctx) => { if (!ctx.mascot) return; $('.bubble', ctx.mascot).textContent = t(ctx.cast.line); ctx.mascot.classList.add('is-talking'); };
+const hush = (ctx) => ctx.mascot && ctx.mascot.classList.remove('is-talking');
+// move the mascot by (dx, dy) on screen from wherever it already is, optionally in a hop
+const move = (ctx, dx, dy, ms, { lift = 0, scale = 1, easing = 'cubic-bezier(.45,0,.3,1)' } = {}) => {
+  if (!ctx.mascot) return Promise.resolve();
+  return mAnim(ctx, [
+    { transform: 'translate(0px, 0px)' },
+    ...(lift ? [{ transform: `translate(${dx * .5}px, ${Math.min(0, dy) - lift}px) scale(${1 - (1 - scale) * .3})`, offset: .45 }] : []),
+    { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+  ], { duration: ms, easing, composite: 'add' }).finished;
+};
+// the mascot goes through the doorway first, getting smaller as it goes in
+const walkIn = async (ctx, ms = 380, lift = 16) => {
+  if (!ctx.mascot) return;
+  hush(ctx);
+  const m = centre(ctx.mascot), f = frameRect(ctx);
+  mAnim(ctx, [{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: ms });
+  await move(ctx, f.left + f.width / 2 - m.x, f.top + f.height * .68 - m.y, ms, { lift, scale: .35, easing: 'cubic-bezier(.5,0,.75,.3)' });
+};
+
+// a door's artwork as a picture, for effects that cut it into pieces (decoded once, ahead of time)
+const ART = new Map();
+const artImage = (door) => {
+  if (!ART.has(door)) {
+    const svg = $('.door__art', door);
+    const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
+    const img = new Image();
+    img.src = src;
+    ART.set(door, img.decode().catch(() => {}).then(() => `url("${src}")`));
+  }
+  return ART.get(door);
+};
+
+// Mewing: the door breaks into 8-bit blocks that drop away, starting from where it was hit
+const pixelBreak = async (ctx, hit) => {
+  const frame = $('.door__frame', ctx.door), img = await artImage(ctx.door);
+  const w = frame.offsetWidth, h = frame.offsetHeight, cols = 8, size = w / cols, rows = Math.ceil(h / size);
+  const fr = frame.getBoundingClientRect(), ox = (hit.x - fr.left) * (w / fr.width), oy = (hit.y - fr.top) * (h / fr.height);
+  const box = fxEl(ctx, 'fx', frame);
+  const tiles = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const tile = document.createElement('span');
+      tile.className = 'fx-tile';
+      Object.assign(tile.style, {
+        left: `${c * size}px`, top: `${r * size}px`, width: `${size + .6}px`, height: `${size + .6}px`,
+        backgroundImage: img, backgroundSize: `${w}px ${h}px`, backgroundPosition: `${-c * size}px ${-r * size}px`,
+      });
+      box.append(tile);
+      tiles.push([tile, Math.hypot(c * size + size / 2 - ox, r * size + size / 2 - oy)]);
+    }
+  }
+  addCls(ctx, ctx.door, 'is-gone');
+  fxEl(ctx, 'fx-flash', frame).animate([{ opacity: 0 }, { opacity: .85, offset: .2 }, { opacity: 0 }], { duration: 300 });
+  tiles.forEach(([tile, d]) => tile.animate([
+    { transform: 'none', opacity: 1 },
+    { opacity: 1, offset: .65 },
+    { transform: `translate(${((Math.random() - .5) * size).toFixed(1)}px, ${(h * (.5 + Math.random() * .35)).toFixed(1)}px)`, opacity: 0 },
+  ], { duration: 560, delay: d * .8 + Math.random() * 60, easing: 'steps(7, end)', fill: 'both' }));
+};
+
+// ZeroSignal: sonar rings in the hero's three stripe colours; the door is erased as they pass
+const sonar = (ctx, from, { gap = 260, ms = 700 } = {}) => {
+  const slot = ctx.door.closest('.slot'), leaf = $('.door__leaf', ctx.door);
+  const sr = slot.getBoundingClientRect(), fr = frameRect(ctx);
+  ['#FFD23F', '#3DCB7A', '#3D8BFF'].forEach((c, i) => {
+    const ring = fxEl(ctx, 'sonar-ring', slot);
+    Object.assign(ring.style, { left: `${from.x - sr.left}px`, top: `${from.y - sr.top}px` });
+    ring.style.setProperty('--c', c);
+    ring.animate([{ transform: 'scale(.04)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], { duration: ms, delay: i * gap, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'both' });
+  });
+  const x = from.x - fr.left, y = from.y - fr.top;
+  const far = Math.max(...[[0, 0], [fr.width, 0], [0, fr.height], [fr.width, fr.height]].map(([a, b]) => Math.hypot(a - x, b - y)));
+  leaf.style.setProperty('--sx', `${x}px`);
+  leaf.style.setProperty('--sy', `${y}px`);
+  addCls(ctx, ctx.door, 'is-sonar');
+  const total = gap * 2 + ms * .6;
+  leaf.animate([{ '--sr': '0px' }, { '--sr': `${far + 2}px` }], { duration: total, easing: 'cubic-bezier(.3,.5,.4,1)', fill: 'forwards' });
+  return wait(total);
+};
+// the room grows out of the doorway as a circle, like the last ping
+const circlePortal = (ctx) => {
+  const f = frameRect(ctx), x = f.left + f.width / 2, y = f.top + f.height * .6;
+  const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const box = { left: '0px', top: '0px', width: `${innerWidth}px`, height: `${innerHeight}px`, borderRadius: '0px' };
+  return [
+    { ...box, clipPath: `circle(${(f.width * .25).toFixed(1)}px at ${x}px ${y}px)`, filter: 'brightness(.6)' },
+    { ...box, clipPath: `circle(${R.toFixed(1)}px at ${x}px ${y}px)`, filter: 'brightness(1)' },
+  ];
+};
+
+// Glitch Type: the marquee is typed letter by letter, then the cabinet glitches apart in RGB-split slices
+const typePlate = (ctx, perKey) => {
+  const keys = $$('.gt-key', ctx.door).filter((k) => !k.classList.contains('is-hit'));
+  keys.forEach((k, i) => setTimeout(() => addCls(ctx, k, 'is-hit'), i * perKey));
+  return wait(keys.length * perKey);
+};
+const sliceApart = (ctx, n = 9) => {
+  const frame = $('.door__frame', ctx.door), leaf = $('.door__leaf', ctx.door), box = fxEl(ctx, 'fx', frame);
+  for (let i = 0; i < n; i++) {
+    const s = leaf.cloneNode(true);
+    s.classList.add('fx-slice');
+    s.style.clipPath = `inset(${(i * 100 / n).toFixed(2)}% 0 ${(100 - (i + 1) * 100 / n).toFixed(2)}% 0)`;
+    box.append(s);
+    const dir = i % 2 ? 1 : -1, jit = (3 + Math.random() * 6) * dir;
+    s.animate([
+      { transform: 'none', filter: 'none' },
+      { transform: `translateX(${jit.toFixed(1)}px)`, filter: 'drop-shadow(2px 0 #FF3FD2) drop-shadow(-2px 0 #2EE6F5)', offset: .3 },
+      { transform: `translateX(${(-jit * .5).toFixed(1)}px)`, filter: 'drop-shadow(-2px 0 #FF3FD2) drop-shadow(2px 0 #2EE6F5)', offset: .45 },
+      { transform: `translateX(${dir * 115}%)`, filter: 'drop-shadow(4px 0 #FF3FD2) drop-shadow(-4px 0 #2EE6F5)', opacity: .5 },
+    ], { duration: 520, delay: Math.random() * 110, easing: 'steps(6, end)', fill: 'both' });
+  }
+  addCls(ctx, ctx.door, 'is-gone');
+};
+
 const ENTRANCES = {
-  // filled in per project: mewing, zero, glitch, sketchy, xentinel, reelo
+  // Mewy stomps the PRESS START plate and the door breaks into pixels
+  mewing: {
+    short: async (ctx) => {
+      const plate = $('.door__plate', ctx.door);
+      if (ctx.mascot) spriteFrame(ctx.mascot, 3);
+      addCls(ctx, plate, 'is-pressed');
+      await wait(120);
+      await pixelBreak(ctx, centre(plate));
+      await walkIn(ctx, 340, 28);
+    },
+    long: async (ctx) => {
+      const plate = $('.door__plate', ctx.door), m = centre(ctx.mascot), p = centre(plate);
+      say(ctx);
+      spriteFrame(ctx.mascot, 2);
+      await move(ctx, p.x - m.x, p.r.top - m.r.bottom + 3, 480, { lift: 34 });
+      for (let i = 0; i < 2; i++) {
+        spriteFrame(ctx.mascot, 3);
+        await mAnim(ctx, [{ transform: 'translate(0px, 0px)' }, { transform: 'translate(0px, -14px)', offset: .45 }, { transform: 'translate(0px, 0px)' }], { duration: 240, easing: 'ease-in-out', composite: 'add' }).finished;
+        plate.classList.add('is-pressed');
+        spriteFrame(ctx.mascot, 2);
+        await wait(60);
+        if (i === 0) plate.classList.remove('is-pressed');
+      }
+      addCls(ctx, plate, 'is-pressed');
+      hush(ctx);
+      await pixelBreak(ctx, p);
+      await wait(150);
+      await walkIn(ctx, 360, 6);
+    },
+  },
+
+  // Ping lets out three sonar pings that erase the door, then flies in
+  zero: {
+    short: async (ctx) => {
+      const from = ctx.mascot ? centre(ctx.mascot) : centre($('.door__frame', ctx.door));
+      loopFrames(ctx, range(2, 15), 16);
+      sonar(ctx, from, { gap: 110, ms: 520 });
+      await wait(240);
+      await walkIn(ctx, 340);
+    },
+    long: async (ctx) => {
+      const m = centre(ctx.mascot), f = frameRect(ctx);
+      say(ctx);
+      loopFrames(ctx, range(2, 15), 14);
+      await move(ctx, f.left + f.width / 2 - m.x, f.top + f.height * .26 - m.y, 560, { lift: 24 });
+      await wait(100);
+      hush(ctx);
+      await sonar(ctx, centre(ctx.mascot), { gap: 200, ms: 600 });
+      await walkIn(ctx, 360, 0);
+    },
+    portal: circlePortal,
+  },
+
+  // Shift rolls across the doorstep, the marquee types itself, the cabinet glitches apart
+  glitch: {
+    short: async (ctx) => {
+      if (ctx.mascot && !ctx.typed) {
+        const m = centre(ctx.mascot), f = frameRect(ctx);
+        loopFrames(ctx, range(3, 10), 18);
+        move(ctx, f.left + f.width / 2 - m.x, 0, 420);
+      }
+      if (!ctx.typed) await typePlate(ctx, 22);
+      sliceApart(ctx);
+      await wait(180);
+      await walkIn(ctx, 300, 10);
+    },
+    long: async (ctx) => {
+      const m = centre(ctx.mascot), f = frameRect(ctx);
+      say(ctx);
+      const stop = loopFrames(ctx, range(3, 10), 16);
+      await move(ctx, f.left + f.width / 2 - m.x, 0, 600, { easing: 'cubic-bezier(.3,0,.3,1)' });
+      stop();
+      spriteFrame(ctx.mascot, 2);
+      await typePlate(ctx, 50);
+      hush(ctx);
+      sliceApart(ctx);
+      await wait(220);
+      loopFrames(ctx, range(3, 10), 18);
+      await walkIn(ctx, 340, 10);
+    },
+    portalEase: 'steps(6, end)',
+  },
 };
 
 const Room = (() => {
@@ -443,18 +662,20 @@ const Room = (() => {
     ];
   };
 
-  // mode: 'short' (the door was clicked) or 'long' (its mascot was clicked)
-  const open = async (door, mode = 'short') => {
+  // mode: 'short' (the door was clicked) or 'long' (its mascot was clicked); extra is passed on to the entrance
+  const open = async (door, mode = 'short', extra = {}) => {
     if (busy) return;
     busy = true;
     const slot = door.closest('.slot'), mascot = slot && $('.mascot', slot);
-    const id = door.dataset.project, entrance = { ...ENTRANCE_DEFAULT, ...ENTRANCES[id] };
-    current = { id, door, mascot, cast: castOf(mascot), entrance };
-    slot && slot.classList.add('is-entering');
+    const id = door.dataset.project, custom = Boolean(ENTRANCES[id]), entrance = { ...ENTRANCE_DEFAULT, ...ENTRANCES[id] };
+    current = { id, door, mascot, cast: castOf(mascot), entrance, mode, custom, fx: [], classes: [], anims: [], stops: [], ...extra };
+    if (slot) slot.classList.add('is-entering');
+    if (mascot) ['--flip', '--lean', '--lx', '--ly'].forEach((v) => mascot.style.removeProperty(v));
     fill(id);
     if (reduceMotion || !Element.prototype.animate) {
       door.classList.add('is-open');
     } else {
+      if (custom) door.classList.add('is-fx');
       await (entrance[mode] || entrance.short)(current);
       const f = (entrance.portal || archFrames)(current);
       portal = document.createElement('div');
@@ -462,15 +683,32 @@ const Room = (() => {
       portal.style.backgroundImage = `url("${PROJECTS[id].img}")`;
       Object.assign(portal.style, f[0]);
       document.body.append(portal);
-      await portal.animate(f, { duration: 850, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished;
+      const duration = !custom ? 850 : mode === 'long' ? 720 : 560;
+      await portal.animate(f, { duration, easing: entrance.portalEase || 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished;
     }
     document.documentElement.classList.add('room-open');
     room.showModal();
     room.scrollTop = 0;
     $('.room__back', room).focus({ preventScroll: true });
-    // behind the room, the mascot goes back to waiting
+    // behind the room, the mascot goes back to its post
+    current.stops.forEach((stop) => stop());
+    current.anims.forEach((a) => a.cancel());
     if (mascot) { mascot.classList.remove('is-talking', 'is-trick'); spriteFrame(mascot, 0); }
     busy = false;
+  };
+
+  // put the door back as it was: hidden for a moment, effects cleared, then the leaf fades back in
+  const restore = async (ctx) => {
+    const { door } = ctx;
+    door.classList.add('is-gone');
+    door.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    ctx.fx.forEach((el) => el.remove());
+    ctx.classes.forEach(([el, cls]) => { if (cls !== 'is-gone') el.classList.remove(cls); });
+    $$('.is-hit', door).forEach((k) => k.classList.remove('is-hit'));
+    door.classList.remove('is-open');
+    void door.offsetWidth;
+    door.classList.remove('is-gone');
+    if (ctx.custom) { await wait(320); door.classList.remove('is-fx'); }
   };
 
   const close = async () => {
@@ -482,14 +720,13 @@ const Room = (() => {
     room.classList.remove('is-closing');
     document.documentElement.classList.remove('room-open');
     if (portal) {
-      await portal.animate([...(current.entrance.portal || archFrames)(current)].reverse(), { duration: 700, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished;
+      await portal.animate([...(current.entrance.portal || archFrames)(current)].reverse(), { duration: current.custom ? 520 : 700, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished;
       portal.remove();
       portal = null;
     }
-    current.door.classList.remove('is-open');
-    current.entrance.reset && current.entrance.reset(current);
-    current.door.closest('.slot')?.classList.remove('is-entering');
-    current.door.focus({ preventScroll: true });
+    const back = current;
+    restore(back).then(() => back.door.closest('.slot')?.classList.remove('is-entering'));
+    back.door.focus({ preventScroll: true });
     busy = false;
   };
 
@@ -499,6 +736,9 @@ const Room = (() => {
   return { open, busy: () => busy };
 })();
 
+// decode the Mewing door's artwork early, so its pixel break never has to wait for it
+(window.requestIdleCallback || setTimeout)(() => $$('.door--mewing').forEach(artImage));
+
 // clicking a door plays its short entrance; clicking the mascot plays the long one
 $$('.hall .slot').forEach((slot) => {
   const door = $('.door[data-project]', slot), mascot = $('.mascot', slot);
@@ -507,6 +747,34 @@ $$('.hall .slot').forEach((slot) => {
   door.addEventListener('click', () => enter('short'));
   mascot && mascot.addEventListener('click', () => enter('long'));
 });
+
+/* ---------- Glitch Type: the marquee is a row of keys; type "glitch" with the door focused and it opens ---------- */
+(() => {
+  const door = $('.door--glitch'), plate = door && $('.door__plate', door);
+  if (!plate) return;
+  plate.replaceChildren(...[...plate.textContent.trim()].map((ch) => Object.assign(document.createElement('span'), { className: 'gt-key', textContent: ch })));
+  const word = 'glitch', keys = $$('.gt-key', plate);
+  let typed = 0;
+  const clear = () => { typed = 0; keys.forEach((k) => k.classList.remove('is-hit')); };
+  door.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1 || Room.busy()) return;
+    const k = e.key.toLowerCase();
+    if (k === word[typed]) { keys[typed].classList.add('is-hit'); typed++; }
+    else { clear(); if (k === word[0]) { keys[0].classList.add('is-hit'); typed = 1; } }
+    if (typed === word.length) { typed = 0; Hall.bring(door).then(() => Room.open(door, 'short', { typed: true })); }
+  });
+  door.addEventListener('blur', () => { if (!Room.busy()) clear(); });
+  // keyboard users get the hint from Shift
+  const shift = $('.mascot--shift');
+  let hintTimer;
+  door.addEventListener('focus', () => {
+    if (!shift || !door.matches(':focus-visible')) return;
+    $('.bubble', shift).textContent = t('Psst: type glitch.');
+    shift.classList.add('is-talking');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => { if (!Room.busy()) shift.classList.remove('is-talking'); }, 2600);
+  });
+})();
 
 /* ---------- Mascots waiting by their doors: blinks, a small tell on hover, eyes on the cursor ---------- */
 (() => {
