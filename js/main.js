@@ -429,7 +429,7 @@ const loopFrames = (ctx, frames, fps) => {
   return stop;
 };
 const centre = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; };
-const frameRect = (ctx) => $('.door__frame', ctx.door).getBoundingClientRect();
+const frameRect = (ctx) => ($('.booth__window', ctx.door) || $('.door__frame', ctx.door)).getBoundingClientRect();
 const say = (ctx) => { if (!ctx.mascot) return; $('.bubble', ctx.mascot).textContent = t(ctx.cast.line); ctx.mascot.classList.add('is-talking'); };
 const hush = (ctx) => ctx.mascot && ctx.mascot.classList.remove('is-talking');
 // move the mascot by (dx, dy) on screen from wherever it already is, optionally in a hop
@@ -445,6 +445,7 @@ const move = (ctx, dx, dy, ms, { lift = 0, scale = 1, easing = 'cubic-bezier(.45
 const walkIn = async (ctx, ms = 380, lift = 16) => {
   if (!ctx.mascot) return;
   hush(ctx);
+  addCls(ctx, ctx.mascot, 'is-out');
   const m = centre(ctx.mascot), f = frameRect(ctx);
   mAnim(ctx, [{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: ms });
   await move(ctx, f.left + f.width / 2 - m.x, f.top + f.height * .68 - m.y, ms, { lift, scale: .35, easing: 'cubic-bezier(.5,0,.75,.3)' });
@@ -545,6 +546,16 @@ const sliceApart = (ctx, n = 9) => {
   addCls(ctx, ctx.door, 'is-gone');
 };
 
+// the doorway's (or the booth window's) box on screen, and the full screen, as keyframes
+const archFrames = ({ door }) => {
+  const win = $('.booth__window', door);
+  const r = (win || $('.door__frame', door)).getBoundingClientRect();
+  const radius = win ? '6px' : `${r.width / 2}px ${r.width / 2}px 2px 2px`;
+  return [
+    { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: radius, filter: 'brightness(.6)' },
+    { left: '0px', top: '0px', width: `${innerWidth}px`, height: `${innerHeight}px`, borderRadius: '0px', filter: 'brightness(1)' },
+  ];
+};
 const ENTRANCES = {
   // Mewy stomps the PRESS START plate and the door breaks into pixels
   mewing: {
@@ -630,6 +641,218 @@ const ENTRANCES = {
   },
 };
 
+// any extra animation an entrance starts on the mascot's insides; undone once the room is open
+const track = (ctx, a) => { a.persist(); ctx.anims.push(a); return a; };
+
+// Sketchy: the raccoon scribbles the door out in pen (drawn onto the leaf, so it tears with it)
+const ink = (ctx, d, ms, cls = '') => {
+  const leaf = $('.door__leaf', ctx.door);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', `fx-ink ${cls}`);
+  svg.setAttribute('viewBox', '0 0 100 180');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', d);
+  path.setAttribute('pathLength', '1');
+  svg.append(path);
+  leaf.append(svg);
+  ctx.fx.push(svg);
+  return path.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).finished;
+};
+const SCRIBBLE = 'M16 40 84 30 15 62 85 52 17 88 86 78 14 114 84 104 18 140 83 132 16 164 80 160';
+const NEW_DOOR = 'M22 172V74C22 54 34 42 50 42S78 54 78 74v98M22 172h56';
+// the paper tears down the middle along a jagged line, and both halves fall away
+const tearPaper = (ctx) => {
+  const frame = $('.door__frame', ctx.door), leaf = $('.door__leaf', ctx.door), box = fxEl(ctx, 'fx', frame);
+  const edge = [];
+  for (let y = 0, i = 0; y <= 100; y += 7, i++) edge.push([50 + (i % 2 ? 4 : -4) + (Math.random() - .5) * 3, Math.min(y, 100)]);
+  const pts = (list) => list.map(([x, y]) => `${x.toFixed(1)}% ${y}%`).join(',');
+  [[-1, `polygon(0 0,${pts(edge)},0 100%)`], [1, `polygon(100% 0,${pts(edge)},100% 100%)`]].forEach(([dir, clip]) => {
+    const half = leaf.cloneNode(true);
+    half.classList.add('fx-slice');
+    half.style.clipPath = clip;
+    half.style.transformOrigin = dir < 0 ? '0 100%' : '100% 100%';
+    box.append(half);
+    half.animate([
+      { transform: 'none' },
+      { transform: `rotate(${dir * 4}deg)`, offset: .25 },
+      { transform: `translate(${dir * 46}%, 18%) rotate(${dir * 24}deg)`, opacity: 0 },
+    ], { duration: 520, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
+  });
+  addCls(ctx, ctx.door, 'is-gone');
+};
+
+// Xentinel: Pip slides on his belly into the door, and you dive Shallow -> Mid -> Deep
+const pipSlide = (ctx, ms) => {
+  const body = $('.pip-body', ctx.mascot), svg = $('svg', ctx.mascot);
+  const k = 200 / svg.getBoundingClientRect().width;  // screen px -> Pip's drawing units
+  const b = centre(body), f = frameRect(ctx);
+  const ux = (f.left + f.width / 2 - b.x) * k, uy = (f.top + f.height * .8 - b.r.bottom) * k;
+  return track(ctx, body.animate([
+    { transform: 'none', opacity: 1 },
+    { transform: 'translate(0px, 0px) rotate(-78deg)', offset: .28 },
+    { transform: `translate(${(ux * .55).toFixed(1)}px, ${(uy * .55).toFixed(1)}px) rotate(-82deg)`, opacity: 1, offset: .7 },
+    { transform: `translate(${ux.toFixed(1)}px, ${uy.toFixed(1)}px) rotate(-84deg) scale(.45)`, opacity: 0 },
+  ], { duration: ms, easing: 'cubic-bezier(.4,0,.7,.6)', fill: 'forwards' })).finished;
+};
+const splash = (ctx) => {
+  const slot = ctx.door.closest('.slot'), sr = slot.getBoundingClientRect(), f = frameRect(ctx);
+  const ring = fxEl(ctx, 'ripple', slot);
+  Object.assign(ring.style, { left: `${f.left + f.width / 2 - sr.left}px`, top: `${f.top + f.height * .8 - sr.top}px` });
+  ring.animate([{ transform: 'scale(.2, .08)', opacity: .9 }, { transform: 'scale(1, .3)', opacity: 0 }], { duration: 600, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
+};
+// the doorway grows to fill the screen while the water deepens
+const divePortal = (ctx) => {
+  const [a, z] = archFrames(ctx);
+  const mid = {};
+  ['left', 'top', 'width', 'height'].forEach((p) => { mid[p] = `${(parseFloat(a[p]) + parseFloat(z[p])) / 2}px`; });
+  const tint = (c) => `inset 0 0 0 200vmax ${c}`;
+  return [
+    { ...a, boxShadow: tint('rgba(29, 132, 149, .45)') },
+    { ...mid, borderRadius: '24px', filter: 'brightness(.8)', boxShadow: tint('rgba(11, 61, 102, .7)') },
+    { ...z, boxShadow: tint('rgba(4, 22, 42, .88)') },
+  ];
+};
+// a depth gauge down the left edge and bubbles rising past
+const diveGauge = (ctx, portal, ms) => {
+  const g = document.createElement('div');
+  g.className = 'gauge';
+  g.setAttribute('aria-hidden', 'true');
+  const marks = ['Shallow', 'Mid', 'Deep'].map((s) => Object.assign(document.createElement('span'), { className: 'gauge__mark', textContent: t(s) }));
+  const pin = Object.assign(document.createElement('i'), { className: 'gauge__pin' });
+  g.append(...marks, pin);
+  portal.append(g);
+  pin.animate([{ top: '8%' }, { top: '92%' }], { duration: ms, easing: 'cubic-bezier(.5,0,.5,1)', fill: 'forwards' });
+  marks.forEach((m, i) => setTimeout(() => m.classList.add('is-on'), (ms * i) / 2.4));
+  for (let i = 0; i < 14; i++) {
+    const b = Object.assign(document.createElement('i'), { className: 'rise' });
+    const size = 4 + Math.random() * 10;
+    Object.assign(b.style, { left: `${8 + Math.random() * 84}%`, width: `${size}px`, height: `${size}px` });
+    portal.append(b);
+    b.animate([{ transform: 'translateY(0)', opacity: 0 }, { opacity: .8, offset: .2 }, { transform: `translateY(-${50 + Math.random() * 40}vh)`, opacity: 0 }], { duration: ms * (.6 + Math.random() * .4), delay: Math.random() * ms * .4, easing: 'ease-out', fill: 'both' });
+  }
+};
+
+// Reelo: the ticket is torn at its perforation, then a film-leader countdown fills the screen
+const tearTicket = (door) => {
+  const stub = $('.ticket__stub', door), main = $('.ticket__main', door);
+  if (!stub || stub.classList.contains('is-torn')) return;
+  stub.classList.add('is-torn');
+  if (reduceMotion) return;
+  stub.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(2px, 3px) rotate(8deg)', offset: .2 }, { transform: 'translate(10px, 54px) rotate(42deg)', opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.4,0,.8,.5)', fill: 'forwards' });
+  main.animate([{ transform: 'none' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+};
+const filmPortal = (ctx) => {
+  const [a, z] = archFrames(ctx), n = 7, frames = [];
+  for (let i = 0; i < n; i++) {
+    const k = i / (n - 1), f = {};
+    ['left', 'top', 'width', 'height'].forEach((p) => { f[p] = `${parseFloat(a[p]) + (parseFloat(z[p]) - parseFloat(a[p])) * k}px`; });
+    f.borderRadius = i === n - 1 ? '0px' : '6px';
+    f.filter = `sepia(.35) brightness(${i === n - 1 ? 1 : [.6, .9, .7, .95, .75, .9][i]})`;
+    frames.push(f);
+  }
+  return frames;
+};
+const leader = (ctx, portal, ms) => {
+  const l = document.createElement('div');
+  l.className = 'leader';
+  l.setAttribute('aria-hidden', 'true');
+  const num = Object.assign(document.createElement('span'), { className: 'leader__num', textContent: '3' });
+  const hand = Object.assign(document.createElement('i'), { className: 'leader__hand' });
+  l.append(hand, num);
+  portal.append(l);
+  hand.animate([{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }], { duration: ms / 3, iterations: 3 });
+  setTimeout(() => { num.textContent = '2'; }, ms / 3);
+  setTimeout(() => { num.textContent = '1'; }, (ms * 2) / 3);
+  l.animate([{ opacity: 1 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: ms, fill: 'forwards' });
+};
+
+Object.assign(ENTRANCES, {
+  // the raccoon scribbles the door out, draws a new one, and the paper tears open
+  sketchy: {
+    short: async (ctx) => {
+      if (ctx.mascot) addCls(ctx, ctx.mascot, 'is-drawing');
+      await ink(ctx, SCRIBBLE, 220);
+      tearPaper(ctx);
+      await wait(160);
+      await walkIn(ctx, 280, 20);
+    },
+    long: async (ctx) => {
+      say(ctx);
+      await move(ctx, 34, -6, 220, { easing: 'ease-out' });
+      addCls(ctx, ctx.mascot, 'is-out');
+      const m = centre(ctx.mascot), f = frameRect(ctx);
+      await move(ctx, f.left + f.width * .62 - m.x, f.top + f.height * .55 - m.y, 380, { lift: 30 });
+      hush(ctx);
+      addCls(ctx, ctx.mascot, 'is-drawing');
+      await ink(ctx, SCRIBBLE, 320);
+      await ink(ctx, NEW_DOOR, 280, 'fx-ink--door');
+      ctx.mascot.classList.remove('is-drawing');
+      tearPaper(ctx);
+      await wait(200);
+      await walkIn(ctx, 300, 14);
+    },
+  },
+
+  // Pip belly-slides into the door and the screen dives Shallow, Mid, Deep
+  xentinel: {
+    short: async (ctx) => {
+      if (ctx.mascot) { hush(ctx); await pipSlide(ctx, 440); }
+      splash(ctx);
+    },
+    long: async (ctx) => {
+      const body = $('.pip-body', ctx.mascot), b = centre(body), f = frameRect(ctx);
+      const k = 200 / $('svg', ctx.mascot).getBoundingClientRect().width, ux = (f.left + f.width * .72 - b.x) * k;
+      say(ctx);
+      // waddle towards the door, rocking side to side
+      await track(ctx, body.animate([
+        { transform: 'translate(0px, 0px) rotate(0deg)' },
+        { transform: `translate(${(ux * .25).toFixed(1)}px, -6px) rotate(9deg)` },
+        { transform: `translate(${(ux * .5).toFixed(1)}px, 0px) rotate(-9deg)` },
+        { transform: `translate(${(ux * .75).toFixed(1)}px, -6px) rotate(9deg)` },
+        { transform: `translate(${ux.toFixed(1)}px, 0px) rotate(0deg)` },
+      ], { duration: 720, easing: 'linear', fill: 'forwards' })).finished;
+      hush(ctx);
+      await wait(120);
+      await pipSlide(ctx, 420);
+      splash(ctx);
+    },
+    portal: divePortal,
+    portalMs: { short: 760, long: 1050 },
+    onPortal: (ctx, portal, ms) => diveGauge(ctx, portal, ms),
+  },
+
+  // Reelo rolls along the counter onto the ticket, tears it, and the countdown rolls
+  reelo: {
+    short: async (ctx) => {
+      if (!ctx.torn) tearTicket(ctx.door);
+      addCls(ctx, ctx.door, 'is-open');
+      await wait(260);
+      await walkIn(ctx, 320, 18);
+    },
+    long: async (ctx) => {
+      const stub = $('.ticket__stub', ctx.door), m = centre(ctx.mascot), s = centre(stub);
+      say(ctx);
+      addCls(ctx, ctx.mascot, 'is-trick');
+      const stop = loopFrames(ctx, [2, 2, 1, 2], 8);
+      await move(ctx, s.x - m.x, 0, 560, { easing: 'cubic-bezier(.3,0,.3,1)' });
+      ctx.mascot.classList.remove('is-trick');
+      await move(ctx, 0, s.r.top - m.r.bottom + 4, 300, { lift: 22, easing: 'ease-in' });
+      stop();
+      tearTicket(ctx.door);
+      hush(ctx);
+      addCls(ctx, ctx.door, 'is-open');
+      await wait(280);
+      await walkIn(ctx, 360, 30);
+    },
+    portal: filmPortal,
+    portalEase: 'linear',
+    portalMs: { short: 780, long: 1050 },
+    onPortal: (ctx, portal, ms) => leader(ctx, portal, ms),
+  },
+});
+
 const Room = (() => {
   const room = $('#room');
   if (!room) return { open: async () => {}, busy: () => false };
@@ -651,16 +874,7 @@ const Room = (() => {
     field('code').href = p.code;
   };
 
-  // the doorway's (or the booth window's) box on screen, and the full screen, as keyframes
-  const archFrames = ({ door }) => {
-    const win = $('.booth__window', door);
-    const r = (win || $('.door__frame', door)).getBoundingClientRect();
-    const radius = win ? '6px' : `${r.width / 2}px ${r.width / 2}px 2px 2px`;
-    return [
-      { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: radius, filter: 'brightness(.6)' },
-      { left: '0px', top: '0px', width: `${innerWidth}px`, height: `${innerHeight}px`, borderRadius: '0px', filter: 'brightness(1)' },
-    ];
-  };
+
 
   // mode: 'short' (the door was clicked) or 'long' (its mascot was clicked); extra is passed on to the entrance
   const open = async (door, mode = 'short', extra = {}) => {
@@ -683,17 +897,19 @@ const Room = (() => {
       portal.style.backgroundImage = `url("${PROJECTS[id].img}")`;
       Object.assign(portal.style, f[0]);
       document.body.append(portal);
-      const duration = !custom ? 850 : mode === 'long' ? 720 : 560;
+      const duration = (entrance.portalMs && entrance.portalMs[mode]) || (!custom ? 850 : mode === 'long' ? 720 : 560);
+      if (entrance.onPortal) entrance.onPortal(current, portal, duration);
       await portal.animate(f, { duration, easing: entrance.portalEase || 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished;
     }
     document.documentElement.classList.add('room-open');
     room.showModal();
     room.scrollTop = 0;
     $('.room__back', room).focus({ preventScroll: true });
+    if (portal) portal.replaceChildren();
     // behind the room, the mascot goes back to its post
     current.stops.forEach((stop) => stop());
     current.anims.forEach((a) => a.cancel());
-    if (mascot) { mascot.classList.remove('is-talking', 'is-trick'); spriteFrame(mascot, 0); }
+    if (mascot) { mascot.classList.remove('is-talking', 'is-trick', 'is-out', 'is-drawing'); spriteFrame(mascot, 0); }
     busy = false;
   };
 
@@ -704,7 +920,7 @@ const Room = (() => {
     door.getAnimations({ subtree: true }).forEach((a) => a.cancel());
     ctx.fx.forEach((el) => el.remove());
     ctx.classes.forEach(([el, cls]) => { if (cls !== 'is-gone') el.classList.remove(cls); });
-    $$('.is-hit', door).forEach((k) => k.classList.remove('is-hit'));
+    $$('.is-hit, .is-torn', door).forEach((k) => k.classList.remove('is-hit', 'is-torn'));
     door.classList.remove('is-open');
     void door.offsetWidth;
     door.classList.remove('is-gone');
@@ -774,6 +990,37 @@ $$('.hall .slot').forEach((slot) => {
     clearTimeout(hintTimer);
     hintTimer = setTimeout(() => { if (!Room.busy()) shift.classList.remove('is-talking'); }, 2600);
   });
+})();
+
+/* ---------- Reelo: pull the ticket's stub down to tear it, and the booth opens ---------- */
+(() => {
+  const door = $('.door--booth'), stub = door && $('.ticket__stub', door);
+  if (!stub) return;
+  let start = null, tore = false;
+  stub.addEventListener('pointerdown', (e) => {
+    if (Room.busy() || e.button !== 0) return;
+    e.stopPropagation(); // not a drag of the hall
+    start = { id: e.pointerId, y: e.clientY };
+    stub.setPointerCapture(e.pointerId);
+  });
+  stub.addEventListener('pointermove', (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    const dy = e.clientY - start.y;
+    stub.style.transform = `rotate(${(Math.max(0, Math.min(dy, 28)) * .9).toFixed(1)}deg)`;
+    if (dy > 26) {
+      start = null;
+      stub.style.transform = '';
+      tore = true;
+      setTimeout(() => { tore = false; }, 500);
+      tearTicket(door);
+      Hall.bring(door).then(() => Room.open(door, 'short', { torn: true }));
+    }
+  });
+  const end = () => { start = null; stub.style.transform = ''; };
+  stub.addEventListener('pointerup', end);
+  stub.addEventListener('pointercancel', end);
+  // the tear's own pointerup must not also click the booth
+  door.addEventListener('click', (e) => { if (tore) { tore = false; e.stopImmediatePropagation(); } }, true);
 })();
 
 /* ---------- Mascots waiting by their doors: blinks, a small tell on hover, eyes on the cursor ---------- */

@@ -819,9 +819,11 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   .mascot--reelo.is-tell .mascot__sprite { animation: m-wind .7s steps(6) both; }
   .mascot--raccoon.is-tell { transform: translateX(8px) rotate(2deg); }
   .mascot--pip.is-tell .pip-fl-r { animation: pip-flap .8s var(--ease) both; }
+  .mascot--raccoon.is-drawing .rc-arm-r { animation: rc-draw .15s ease-in-out infinite alternate; }
 }
 @keyframes m-stand { 0%, 100% { transform: none; } 35% { transform: translateY(-5px) scaleY(1.08); } 60% { transform: translateY(-5px); } }
 @keyframes m-swing { 0%, 100% { transform: none; } 25% { transform: rotate(12deg); } 55% { transform: rotate(-8deg); } 80% { transform: rotate(3deg); } }
+@keyframes rc-draw { from { transform: rotate(-7deg) translate(-2px, 0); } to { transform: rotate(8deg) translate(3px, 3px); } }
 @keyframes m-wind { 0%, 100% { transform: none; } 50% { transform: rotate(90deg); } }
 @keyframes pip-flap { 0%, 100% { transform: none; } 25% { transform: rotate(-70deg); } 50% { transform: rotate(-15deg); } 75% { transform: rotate(-55deg); } }
 @keyframes m-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-16px); } }
@@ -1134,18 +1136,28 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .booth__ticket {
   position: absolute;
   left: 50%; bottom: 12%;
-  padding: 3px 14px 4px;
+  display: inline-flex;
   transform: translateX(-50%) rotate(-3deg);
-  background:
-    radial-gradient(circle at 0 50%, #E8553D 5px, transparent 5.5px),
-    radial-gradient(circle at 100% 50%, #E8553D 5px, transparent 5.5px),
-    #F2B544;
   font-family: "Jersey 15", var(--font-mono);
   font-size: 18px;
   line-height: 1;
   white-space: nowrap;
   color: #2B2118;
 }
+/* the ticket: a main part and a stub you can pull down to tear along the perforation */
+.ticket__main { padding: 3px 8px 4px 14px; background: radial-gradient(circle at 0 50%, #E8553D 5px, transparent 5.5px), #F2B544; }
+.ticket__stub {
+  width: 18px;
+  border-left: 2px dashed rgba(43, 33, 24, .55);
+  background: radial-gradient(circle at 100% 50%, #E8553D 5px, transparent 5.5px), #F2B544;
+  transform-origin: 0 0;
+  transition: transform .25s var(--ease);
+  cursor: grab;
+  touch-action: none;
+}
+.ticket__stub:active { cursor: grabbing; }
+.door--booth:hover .ticket__stub:not(.is-torn) { transform: rotate(6deg); }
+.ticket__stub.is-torn { opacity: 0; }
 .door--booth:hover .booth__shutter,
 .door--booth:focus-visible .booth__shutter { transform: translateY(-32%); }
 .door--booth.is-open .booth__shutter { transform: translateY(-100%); }
@@ -1178,6 +1190,43 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .sonar-ring { position: absolute; z-index: 4; width: 560px; height: 560px; margin: -280px 0 0 -280px; border: 3px solid var(--c); border-radius: 50%; opacity: 0; pointer-events: none; }
 .gt-key { display: inline-block; transition: color 60ms; }
 .gt-key.is-hit { color: #F2C230; transform: translateY(1px); }
+
+/* a mascot stepping out in front of its door */
+.mascot.is-out { z-index: 4; }
+.mascot--raccoon.is-out { transform: none; }
+.rc-arm-r { transform-origin: 15% 15%; }
+/* Sketchy: pen strokes drawn onto the leaf */
+.fx-ink { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.fx-ink path { fill: none; stroke: #1D2340; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fx-ink--door path { stroke: #2F7DE1; stroke-width: 1.8; }
+/* Xentinel: the splash, the depth gauge and the bubbles */
+.ripple { position: absolute; z-index: 4; width: 150px; height: 150px; margin: -75px 0 0 -75px; border: 2px solid #E8F6F6; border-radius: 50%; opacity: 0; pointer-events: none; }
+.portal { overflow: hidden; }
+.gauge { position: absolute; left: clamp(16px, 4vw, 48px); top: 14%; bottom: 14%; width: 2px; background: rgba(232, 246, 246, .3); }
+.gauge__mark { position: absolute; left: 14px; transform: translateY(-50%); font-family: var(--font-mono); font-size: .8rem; color: rgba(232, 246, 246, .4); white-space: nowrap; transition: color .2s; }
+.gauge__mark:nth-child(1) { top: 8%; }
+.gauge__mark:nth-child(2) { top: 50%; }
+.gauge__mark:nth-child(3) { top: 92%; }
+.gauge__mark.is-on { color: #F4FAFA; }
+.gauge__pin { position: absolute; left: -5px; top: 8%; width: 12px; height: 2px; background: #F2A43A; }
+.rise { position: absolute; bottom: -14px; border: 1.5px solid rgba(232, 246, 246, .7); border-radius: 50%; opacity: 0; }
+/* Reelo: a film-leader countdown in the app's cream, brown and mustard */
+.leader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background:
+    linear-gradient(rgba(245, 235, 221, .5), rgba(245, 235, 221, .5)) center / 2px 100% no-repeat,
+    linear-gradient(rgba(245, 235, 221, .5), rgba(245, 235, 221, .5)) center / 100% 2px no-repeat,
+    radial-gradient(circle, rgba(245, 235, 221, .12), rgba(43, 33, 24, .92) 70%);
+}
+.leader::before, .leader::after { content: ""; position: absolute; left: 50%; top: 50%; aspect-ratio: 1; border: 2px solid #F5EBDD; border-radius: 50%; transform: translate(-50%, -50%); }
+.leader::before { width: 76cqmin; }
+.leader::after { width: 60cqmin; opacity: .6; }
+.leader__hand { position: absolute; left: 50%; top: 50%; width: 2px; height: 38cqmin; margin-left: -1px; transform-origin: 50% 0; background: #F2B544; }
+.leader__num { position: relative; font-family: "Jersey 15", var(--font-mono); font-size: 46cqmin; line-height: 1; color: #F5EBDD; }
 .door.is-open .door__inside { filter: brightness(1.05) saturate(1); }
 
 .caption { position: relative; z-index: 3; height: var(--floor); padding-top: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; }
