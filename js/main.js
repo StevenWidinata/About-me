@@ -296,13 +296,14 @@ const Hall = (() => {
     target = Math.max(0, Math.min(slots.length - 1, Math.round(to)));
     cancelAnimationFrame(anim);
     const from = cur, dist = target - from;
-    if (reduceMotion || Math.abs(dist) < .001) { cur = target; layout(); done(); return; }
+    const settled = () => { done(); hall.dispatchEvent(new CustomEvent('settle', { detail: slots[target] })); };
+    if (reduceMotion || Math.abs(dist) < .001) { cur = target; layout(); settled(); return; }
     const dur = Math.min(900, 380 + Math.abs(dist) * 160), t0 = performance.now();
     const tick = (now) => {
       const k = Math.min(1, (now - t0) / dur);
       cur = from + dist * (1 - Math.pow(1 - k, 3));
       layout();
-      if (k < 1) anim = requestAnimationFrame(tick); else done();
+      if (k < 1) anim = requestAnimationFrame(tick); else settled();
     };
     anim = requestAnimationFrame(tick);
   });
@@ -364,11 +365,56 @@ const Hall = (() => {
   return { bring };
 })();
 
+/* ---------- The cast: who waits by which door, their sprite frames, lines and hover tells ----------
+   Frame numbers refer to the sprite sheets in assets/mascots (rendered from each project's own drawing code).
+   look: how they follow the cursor. flip = turn to face it, swing = lean from where they hang,
+   nudge = shift a pixel towards it, eyes = move the pupils (drawn mascots). */
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const CAST = {
+  mewy: { blink: 1, trick: [2, 3, 2, 2, 3, 2], fps: 6, end: 2, tell: [3, 3, 3, 3, 3], tellFps: 8, look: 'flip', line: 'Mew! Press start.' },
+  ping: { blink: 1, trick: range(16, 27), fps: 12, end: 0, tell: range(2, 15), tellFps: 14, look: 'swing', line: "Hi, I'm Ping. Pick a game, any game." },
+  shift: { blink: 1, trick: [...range(3, 10), ...range(3, 10), 2, 2, 2, 2], fps: 12, end: 2, tell: [3, 3, 3, 3, 2, 2], tellFps: 8, look: 'flip', line: 'Ready? Type fast.' },
+  reelo: { blink: 1, trick: [2, 2, 2, 2, 2, 2, 2, 2, 2], fps: 10, end: 2, tell: [2, 2, 2, 2, 2], tellFps: 8, look: 'nudge', line: 'Roll it!' },
+  raccoon: { look: 'eyes', pupils: '.rc-pupils', reach: 4.5, line: "Draw badly. I'll judge." },
+  pip: { blink: 'eyes', look: 'eyes', pupils: '.pip-eyes', reach: 3, line: "I'm Pip. I keep score." },
+};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const spriteFrame = (el, f) => { const s = $('.mascot__sprite', el); if (s) s.style.setProperty('--f', f); };
+// play a list of frames once; resolves when done (instantly with reduced motion)
+const playFrames = (el, frames, fps, end) => new Promise((done) => {
+  if (!frames || reduceMotion || !$('.mascot__sprite', el)) { if (end != null) spriteFrame(el, end); done(); return; }
+  let i = 0;
+  const id = setInterval(() => {
+    spriteFrame(el, frames[i++]);
+    if (i >= frames.length) { clearInterval(id); if (end != null) spriteFrame(el, end); done(); }
+  }, 1000 / fps);
+});
+const castOf = (mascot) => (mascot ? CAST[mascot.dataset.mascot] : null);
+
+/* ---------- Entrances: every door opens its own way ----------
+   short: clicking the door (about 1.2 s). long: clicking its mascot (2 to 2.5 s), and the mascot leads you in.
+   Each entrance gets { id, door, mascot, cast } and resolves when the doorway may grow to fill the screen.
+   An entrance can also give `portal(ctx)` (keyframes for that growth) and `reset(ctx)` (undo on the way back). */
+const greetFirst = async ({ mascot, cast }) => {
+  if (!mascot || !cast) return;
+  $('.bubble', mascot).textContent = t(cast.line);
+  mascot.classList.add('is-trick', 'is-talking');
+  await Promise.all([playFrames(mascot, cast.trick, cast.fps, cast.end), wait(1400)]);
+  mascot.classList.remove('is-trick');
+};
+const swingOpen = async ({ door }) => { door.classList.add('is-open'); await wait(420); };
+const ENTRANCE_DEFAULT = {
+  short: swingOpen,
+  long: async (ctx) => { await greetFirst(ctx); await swingOpen(ctx); },
+};
+const ENTRANCES = {
+  // filled in per project: mewing, zero, glitch, sketchy, xentinel, reelo
+};
+
 const Room = (() => {
   const room = $('#room');
-  if (!room) return { open: async () => {} };
+  if (!room) return { open: async () => {}, busy: () => false };
   const field = (k) => $(`[data-room="${k}"]`, room);
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   let current = null, portal = null, busy = false;
 
   const fill = (id) => {
@@ -387,7 +433,7 @@ const Room = (() => {
   };
 
   // the doorway's (or the booth window's) box on screen, and the full screen, as keyframes
-  const frames = (door) => {
+  const archFrames = ({ door }) => {
     const win = $('.booth__window', door);
     const r = (win || $('.door__frame', door)).getBoundingClientRect();
     const radius = win ? '6px' : `${r.width / 2}px ${r.width / 2}px 2px 2px`;
@@ -397,18 +443,23 @@ const Room = (() => {
     ];
   };
 
-  const open = async (door) => {
+  // mode: 'short' (the door was clicked) or 'long' (its mascot was clicked)
+  const open = async (door, mode = 'short') => {
     if (busy) return;
     busy = true;
-    current = door;
-    fill(door.dataset.project);
-    door.classList.add('is-open');
-    if (!reduceMotion && Element.prototype.animate) {
-      await wait(420);
-      const f = frames(door);
+    const slot = door.closest('.slot'), mascot = slot && $('.mascot', slot);
+    const id = door.dataset.project, entrance = { ...ENTRANCE_DEFAULT, ...ENTRANCES[id] };
+    current = { id, door, mascot, cast: castOf(mascot), entrance };
+    slot && slot.classList.add('is-entering');
+    fill(id);
+    if (reduceMotion || !Element.prototype.animate) {
+      door.classList.add('is-open');
+    } else {
+      await (entrance[mode] || entrance.short)(current);
+      const f = (entrance.portal || archFrames)(current);
       portal = document.createElement('div');
       portal.className = 'portal';
-      portal.style.backgroundImage = `url("${PROJECTS[door.dataset.project].img}")`;
+      portal.style.backgroundImage = `url("${PROJECTS[id].img}")`;
       Object.assign(portal.style, f[0]);
       document.body.append(portal);
       await portal.animate(f, { duration: 850, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished;
@@ -417,6 +468,8 @@ const Room = (() => {
     room.showModal();
     room.scrollTop = 0;
     $('.room__back', room).focus({ preventScroll: true });
+    // behind the room, the mascot goes back to waiting
+    if (mascot) { mascot.classList.remove('is-talking', 'is-trick'); spriteFrame(mascot, 0); }
     busy = false;
   };
 
@@ -429,88 +482,108 @@ const Room = (() => {
     room.classList.remove('is-closing');
     document.documentElement.classList.remove('room-open');
     if (portal) {
-      await portal.animate(frames(current).reverse(), { duration: 700, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished;
+      await portal.animate([...(current.entrance.portal || archFrames)(current)].reverse(), { duration: 700, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished;
       portal.remove();
       portal = null;
     }
-    current.classList.remove('is-open');
-    current.focus({ preventScroll: true });
+    current.door.classList.remove('is-open');
+    current.entrance.reset && current.entrance.reset(current);
+    current.door.closest('.slot')?.classList.remove('is-entering');
+    current.door.focus({ preventScroll: true });
     busy = false;
   };
 
-  const rattle = (door) => {
-    door.classList.remove('is-rattling');
-    void door.offsetWidth;
-    door.classList.add('is-rattling');
-    toast(t('This door is still locked. A new project is being built behind it.'));
-  };
-
-  $$('.door').forEach((door) => door.addEventListener('click', () => (door.dataset.project ? Hall.bring(door).then(() => open(door)) : rattle(door))));
   $('.room__back', room).addEventListener('click', close);
   room.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  document.addEventListener('langchange', () => { if (room.open && current) fill(current.dataset.project); });
-  return { open };
+  document.addEventListener('langchange', () => { if (room.open && current) fill(current.id); });
+  return { open, busy: () => busy };
 })();
 
-/* ---------- Mascots: click one and it does its trick, says hi, then opens its door ---------- */
+// clicking a door plays its short entrance; clicking the mascot plays the long one
+$$('.hall .slot').forEach((slot) => {
+  const door = $('.door[data-project]', slot), mascot = $('.mascot', slot);
+  if (!door) return;
+  const enter = (mode) => { if (!Room.busy()) Hall.bring(door).then(() => Room.open(door, mode)); };
+  door.addEventListener('click', () => enter('short'));
+  mascot && mascot.addEventListener('click', () => enter('long'));
+});
+
+/* ---------- Mascots waiting by their doors: blinks, a small tell on hover, eyes on the cursor ---------- */
 (() => {
-  // Frame numbers refer to the sprite sheets in assets/mascots (rendered from each project's own drawing code).
-  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-  const CAST = {
-    mewy: { blink: 1, trick: [2, 3, 2, 2, 3, 2], fps: 6, end: 2, line: 'Mew! Press start.' },
-    ping: { blink: 1, trick: range(16, 27), fps: 12, end: 0, line: "Hi, I'm Ping. Pick a game, any game." },
-    shift: { blink: 1, trick: [...range(3, 10), ...range(3, 10), 2, 2, 2, 2], fps: 12, end: 2, line: 'Ready? Type fast.' },
-    reelo: { blink: 1, trick: [2, 2, 2, 2, 2, 2, 2, 2, 2], fps: 10, end: 2, line: 'Roll it!' },
-    raccoon: { line: "Draw badly. I'll judge." },
-    pip: { blink: 'eyes', line: "I'm Pip. I keep score." },
-  };
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const mascots = $$('.mascot');
-  if (!mascots.length) return;
-  const frame = (el, f) => { const s = $('.mascot__sprite', el); if (s) s.style.setProperty('--f', f); };
-  let busy = false, inView = false;
+  if (!mascots.length || reduceMotion) return;
+  const hall = $('.hall');
+  let inView = false;
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(hall);
+  const idle = (m) => !Room.busy() && !m.closest('.is-entering') && !m.classList.contains('is-trick');
 
-  const play = (el, c) => new Promise((done) => {
-    if (!c.trick || reduceMotion) { if (c.end != null) frame(el, c.end); done(); return; }
-    let i = 0;
-    const id = setInterval(() => {
-      frame(el, c.trick[i++]);
-      if (i >= c.trick.length) { clearInterval(id); done(); }
-    }, 1000 / c.fps);
-  });
-
-  const greet = async (el) => {
-    if (busy) return;
-    busy = true;
-    const c = CAST[el.dataset.mascot], door = $('.door', el.closest('.slot'));
-    await Hall.bring(el);
-    $('.bubble', el).textContent = t(c.line);
-    el.classList.add('is-trick', 'is-talking');
-    await Promise.all([play(el, c), wait(1400)]);
-    el.classList.remove('is-trick');
-    await Room.open(door);
-    el.classList.remove('is-talking');
-    frame(el, 0);
-    busy = false;
+  // now and then someone blinks
+  const blink = () => {
+    const pick = mascots.filter((m) => CAST[m.dataset.mascot].blink != null && idle(m) && !m.classList.contains('is-tell'));
+    const m = pick[Math.floor(Math.random() * pick.length)];
+    const b = m && CAST[m.dataset.mascot].blink;
+    // sprite mascots swap to a blink frame; drawn ones (Pip) close their eyes with a class
+    if (inView && m) {
+      if (b === 'eyes') { m.classList.add('is-blink'); setTimeout(() => m.classList.remove('is-blink'), 140); }
+      else { spriteFrame(m, b); setTimeout(() => { if (!m.classList.contains('is-tell')) spriteFrame(m, 0); }, 140); }
+    }
+    setTimeout(blink, 1200 + Math.random() * 2600);
   };
-  mascots.forEach((el) => el.addEventListener('click', () => greet(el)));
+  setTimeout(blink, 1500);
 
-  // now and then someone blinks (only while the hall is on screen)
-  if (!reduceMotion) {
-    new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe($('.hall'));
-    const blink = () => {
-      const pick = mascots.filter((m) => CAST[m.dataset.mascot].blink != null && !m.classList.contains('is-trick'));
-      const m = pick[Math.floor(Math.random() * pick.length)];
-      const b = m && CAST[m.dataset.mascot].blink;
-      // sprite mascots swap to a blink frame; drawn ones (Pip) close their eyes with a class
-      if (inView && m && !busy) {
-        if (b === 'eyes') { m.classList.add('is-blink'); setTimeout(() => m.classList.remove('is-blink'), 140); }
-        else { frame(m, b); setTimeout(() => frame(m, 0), 140); }
-      }
-      setTimeout(blink, 1200 + Math.random() * 2600);
-    };
-    setTimeout(blink, 1500);
+  // the tell: one small move when you come near their door, then a rest before it can play again
+  const tell = async (m) => {
+    if (!m || !idle(m) || m.classList.contains('is-tell') || m._rest) return;
+    const c = CAST[m.dataset.mascot];
+    m.classList.add('is-tell');
+    await Promise.all([playFrames(m, c.tell, c.tellFps, 0), wait(900)]);
+    m.classList.remove('is-tell');
+    m._rest = true;
+    setTimeout(() => { m._rest = false; }, 1200);
+  };
+  $$('.hall .slot').forEach((slot) => {
+    const m = $('.mascot', slot);
+    if (!m) return;
+    slot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') tell(m); });
+    slot.addEventListener('focusin', () => tell(m));
+  });
+  // on touch screens there is no hover, so the mascot facing you does it when the hall stops turning
+  if (matchMedia('(hover: none)').matches) {
+    hall.addEventListener('settle', (e) => tell($('.mascot', e.detail)));
   }
+
+  // eyes on the cursor (mouse and pen only), at most once a frame
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  let px = 0, py = 0, queued = false;
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  const look = () => {
+    queued = false;
+    mascots.forEach((m) => {
+      const c = CAST[m.dataset.mascot];
+      if (!idle(m)) { m.style.removeProperty('--flip'); m.style.removeProperty('--lean'); m.style.removeProperty('--lx'); m.style.removeProperty('--ly'); return; }
+      const r = m.getBoundingClientRect();
+      const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy) || 1;
+      if (c.look === 'flip') {
+        m.style.setProperty('--flip', dx < -r.width * .25 ? -1 : 1);
+        m.style.setProperty('--ly', Math.abs(dy) > 120 ? Math.sign(dy) : 0);
+      } else if (c.look === 'swing') {
+        m.style.setProperty('--lean', (clamp(dx / 420) * -9).toFixed(2));
+      } else if (c.look === 'nudge') {
+        m.style.setProperty('--lx', Math.abs(dx) > 60 ? Math.sign(dx) : 0);
+        m.style.setProperty('--ly', Math.abs(dy) > 60 ? Math.sign(dy) : 0);
+      } else if (c.look === 'eyes') {
+        const k = Math.min(1, d / 160) * c.reach;
+        const p = $(c.pupils, m);
+        if (p) p.style.translate = `${(dx / d * k).toFixed(2)}px ${(dy / d * k).toFixed(2)}px`;
+      }
+    });
+  };
+  addEventListener('pointermove', (e) => {
+    if (!inView || e.pointerType === 'touch') return;
+    px = e.clientX; py = e.clientY;
+    if (!queued) { queued = true; requestAnimationFrame(look); }
+  }, { passive: true });
 })();
 
 /* ---------- Easter egg: click the logo 5 times quickly for a meteor shower ---------- */
