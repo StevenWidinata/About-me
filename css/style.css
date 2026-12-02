@@ -786,8 +786,10 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 }
 .bubble::after { content: ""; position: absolute; left: 50%; top: 100%; border: 6px solid transparent; border-top-color: var(--night-text); transform: translateX(-50%); }
 .mascot.is-talking .bubble { opacity: 1; transform: translate(-50%, 0) scale(1); }
-.mascot--raccoon .bubble { left: 30%; transform: translate(-50%, 6px) rotate(-10deg) scale(.96); }
-.mascot--raccoon.is-talking .bubble { transform: translate(-50%, 0) rotate(-10deg) scale(1); }
+.mascot--raccoon .bubble { left: 62%; transform: translate(-14px, 6px) rotate(-10deg) scale(.96); transform-origin: 14px 100%; }
+.mascot--raccoon .bubble::after { left: 14px; }
+.mascot--raccoon.is-talking .bubble { transform: translate(-14px, 0) rotate(-10deg) scale(1); }
+@media (max-width: 860px) { .mascot--raccoon .bubble { width: max-content; max-width: 96px; white-space: normal; } }
 
 /* eyes on the cursor (main.js sets --flip, --lean, --lx, --ly and the pupils' translate).
    Individual transform properties, so the tricks' own transforms still apply on top. */
@@ -1157,6 +1159,25 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .slot--live .door:focus-visible .door__spill,
 .door.is-open .door__spill { opacity: 1; }
 .door.is-open .door__leaf { transform: rotateY(80deg); }
+
+/* ---------- Entrances (ENTRANCES in main.js): the leaf stays shut while the door's own effect plays ---------- */
+@property --sr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.slot--live .door.is-fx .door__leaf { transform: none; transition: transform .2s var(--ease), opacity .3s var(--ease); }
+.door.is-fx .door__inside { filter: brightness(1.05) saturate(1); }
+.door.is-fx .door__spill { opacity: 1; }
+.door.is-gone > .door__frame > .door__leaf { opacity: 0; transition: none; }
+.fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.fx-tile { position: absolute; background-repeat: no-repeat; }
+.fx-flash { position: absolute; inset: 0; z-index: 2; background: #fff; opacity: 0; pointer-events: none; }
+.door--mewing .door__plate { transition: transform 80ms, box-shadow 80ms; }
+.door--mewing .door__plate.is-pressed { transform: translate(-50%, calc(-50% + 3px)); box-shadow: 0 0 0 1.5px #1A1240, 0 0 0 3px #3EF0E8, 0 1px 0 1.5px #1A1240; }
+.door.is-sonar .door__leaf {
+  -webkit-mask-image: radial-gradient(circle at var(--sx) var(--sy), transparent var(--sr), #000 calc(var(--sr) + 1px));
+  mask-image: radial-gradient(circle at var(--sx) var(--sy), transparent var(--sr), #000 calc(var(--sr) + 1px));
+}
+.sonar-ring { position: absolute; z-index: 4; width: 560px; height: 560px; margin: -280px 0 0 -280px; border: 3px solid var(--c); border-radius: 50%; opacity: 0; pointer-events: none; }
+.gt-key { display: inline-block; transition: color 60ms; }
+.gt-key.is-hit { color: #F2C230; transform: translateY(1px); }
 .door.is-open .door__inside { filter: brightness(1.05) saturate(1); }
 
 .caption { position: relative; z-index: 3; height: var(--floor); padding-top: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; }

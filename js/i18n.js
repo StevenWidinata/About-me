@@ -142,6 +142,7 @@ const ID = {
   "Draw badly. I'll judge.": 'Gambar asal saja. Aku yang menilai.',
   'Roll it!': 'Mulai putar!',
   "I'm Pip. I keep score.": 'Aku Pip. Aku yang pegang skor.',
+  'Psst: type glitch.': 'Psst: ketik glitch.',
   'Get the app': 'Unduh aplikasinya',
   'An Android app that keeps your TikTok streaks alive and counts the reels you watch on TikTok, YouTube Shorts and Instagram, with a pixel mascot that gets tired the more you scroll.':
     'Aplikasi Android yang menjaga streak TikTok kamu tetap menyala dan menghitung reels yang kamu tonton di TikTok, YouTube Shorts, dan Instagram, dengan maskot pixel yang makin lelah setiap kamu scroll.',
