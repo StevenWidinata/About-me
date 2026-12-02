@@ -118,7 +118,6 @@ const ID = {
   'Coming soon. This door is locked.': 'Segera hadir. Pintu ini masih terkunci.',
   'Coming soon': 'Segera hadir',
   'Being built': 'Sedang dibuat',
-  'This door is still locked. A new project is being built behind it.': 'Pintu ini masih terkunci. Proyek baru sedang dibuat di baliknya.',
   'AI · Education': 'AI · Edukasi',
   'Games · Full-stack': 'Game · Full-stack',
   'Open the door to Glitch Type': 'Buka pintu ke Glitch Type',

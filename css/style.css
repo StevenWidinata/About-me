@@ -750,7 +750,7 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .pip-ink { stroke: rgba(176, 226, 232, .55); stroke-width: 2.5; paint-order: stroke; }
 .pip-body { transform-origin: 100px 237px; }
 .pip-fl-r { transform-origin: 152px 122px; }
-.pip-eyes { transform-origin: 100px 87px; transition: transform 70ms linear; }
+.pip-eyes { transform-origin: 100px 87px; transition: transform 70ms linear, translate .2s var(--ease); }
 .mascot--pip.is-blink .pip-eyes { transform: scaleY(.12); }
 .mascot--pip.is-trick .pip-fl-r { transform: rotate(-128deg); }
 .mascot--pip .bubble { left: 50%; }
@@ -789,6 +789,18 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .mascot--raccoon .bubble { left: 30%; transform: translate(-50%, 6px) rotate(-10deg) scale(.96); }
 .mascot--raccoon.is-talking .bubble { transform: translate(-50%, 0) rotate(-10deg) scale(1); }
 
+/* eyes on the cursor (main.js sets --flip, --lean, --lx, --ly and the pupils' translate).
+   Individual transform properties, so the tricks' own transforms still apply on top. */
+.mascot__sprite {
+  scale: var(--flip, 1) 1;
+  translate: calc(var(--lx, 0) * var(--s) * 1px) calc(var(--ly, 0) * var(--s) * 1px);
+  rotate: calc(var(--lean, 0) * 1deg);
+  transition: rotate .5s var(--ease);
+}
+.mascot--ping .mascot__sprite { transform-origin: 50% 0; }
+.rc-pupils { transition: translate .2s var(--ease); }
+.mascot--raccoon { transition: transform .45s var(--ease); }
+
 /* tricks (frame-by-frame art is swapped in main.js; these add the body movement) */
 @media (prefers-reduced-motion: no-preference) {
   .mascot--mewy.is-trick .mascot__sprite { animation: m-hop .5s var(--ease) 2; }
@@ -799,7 +811,17 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   .mascot--raccoon.is-trick .rc-all { animation: rc-flip .9s cubic-bezier(.3, .7, .3, 1) both; }
   .mascot--raccoon .rc-eyes { transform-origin: center; animation: rc-blink 4.6s infinite; }
   .mascot--raccoon .rc-tail { transform-origin: 0% 100%; animation: rc-tail 2.6s ease-in-out infinite alternate; }
+  /* tells: one small move when you come near the door */
+  .mascot--mewy.is-tell .mascot__sprite { animation: m-stand .6s var(--ease) both; }
+  .mascot--ping.is-tell .mascot__sprite { animation: m-swing 1s ease-in-out both; }
+  .mascot--reelo.is-tell .mascot__sprite { animation: m-wind .7s steps(6) both; }
+  .mascot--raccoon.is-tell { transform: translateX(8px) rotate(2deg); }
+  .mascot--pip.is-tell .pip-fl-r { animation: pip-flap .8s var(--ease) both; }
 }
+@keyframes m-stand { 0%, 100% { transform: none; } 35% { transform: translateY(-5px) scaleY(1.08); } 60% { transform: translateY(-5px); } }
+@keyframes m-swing { 0%, 100% { transform: none; } 25% { transform: rotate(12deg); } 55% { transform: rotate(-8deg); } 80% { transform: rotate(3deg); } }
+@keyframes m-wind { 0%, 100% { transform: none; } 50% { transform: rotate(90deg); } }
+@keyframes pip-flap { 0%, 100% { transform: none; } 25% { transform: rotate(-70deg); } 50% { transform: rotate(-15deg); } 75% { transform: rotate(-55deg); } }
 @keyframes m-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-16px); } }
 @keyframes m-roll { 0% { transform: translateX(0); } 45% { transform: translateX(46px); } 100% { transform: translateX(0); } }
 @keyframes m-spin { to { transform: rotate(360deg); } }
@@ -1136,14 +1158,6 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .door.is-open .door__spill { opacity: 1; }
 .door.is-open .door__leaf { transform: rotateY(80deg); }
 .door.is-open .door__inside { filter: brightness(1.05) saturate(1); }
-.door.is-rattling .door__leaf { animation: rattle .45s ease; }
-@keyframes rattle {
-  0%, 100% { transform: rotateY(0); }
-  20% { transform: rotateY(5deg); }
-  45% { transform: rotateY(-1deg); }
-  65% { transform: rotateY(3deg); }
-  85% { transform: rotateY(.5deg); }
-}
 
 .caption { position: relative; z-index: 3; height: var(--floor); padding-top: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; }
 .caption h3 { font-family: var(--font-display); font-size: 1.4rem; line-height: 1.1; }
