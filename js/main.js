@@ -853,11 +853,89 @@ Object.assign(ENTRANCES, {
   },
 });
 
+/* ---------- Each room's own fonts ----------
+   Their styles are added once, when the hall first comes into view and the browser is idle
+   (adding a stylesheet mid-animation would restyle the whole page); a room's font files are
+   fetched when you point at its door or start walking in. */
+const ROOM_FONTS = {
+  mewing: ['"Press Start 2P"', '"Atkinson Hyperlegible"', '700 1em "Atkinson Hyperlegible"'],
+  zero: ['"Press Start 2P"', '"Space Grotesk"', '500 1em "Space Grotesk"'],
+  glitch: ['900 1em "Orbitron"', '700 1em "Orbitron"', '"Space Grotesk"'],
+  sketchy: ['600 1em "DynaPuff"', '"Bricolage Grotesque"', '600 1em "Caveat"'],
+  xentinel: ['700 1em "Bricolage Grotesque"', '"Figtree"', '600 1em "Figtree"'],
+  reelo: ['"Jersey 15"', '"Rubik"', '500 1em "Rubik"'],
+};
+const ROOM_FONT_CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Caveat:wght@600&family=DynaPuff:wght@600&family=Figtree:wght@400;500;600&family=Jersey+15&family=Orbitron:wght@700;900&family=Press+Start+2P&family=Rubik:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap';
+let roomFontCss = null;
+const addRoomFontCss = () => {
+  if (!roomFontCss) {
+    roomFontCss = new Promise((done) => {
+      const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: ROOM_FONT_CSS });
+      link.addEventListener('load', done);
+      link.addEventListener('error', done);
+      document.head.append(link);
+    });
+  }
+  return roomFontCss;
+};
+const loadRoomFonts = (id) => {
+  if (!ROOM_FONTS[id]) return;
+  addRoomFontCss().then(() => ROOM_FONTS[id].forEach((f) => document.fonts.load(f.includes('1em') ? f : `1em ${f}`).catch(() => {})));
+};
+(() => {
+  const hall = $('.hall');
+  if (!hall) return;
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    (window.requestIdleCallback || setTimeout)(addRoomFontCss);
+  }, { rootMargin: '300px 0px' });
+  io.observe(hall);
+  $$('.slot', hall).forEach((slot) => {
+    const id = $('.door[data-project]', slot)?.dataset.project;
+    if (id) slot.addEventListener('pointerenter', () => loadRoomFonts(id), { once: true });
+  });
+})();
+
 const Room = (() => {
   const room = $('#room');
   if (!room) return { open: async () => {}, busy: () => false };
   const field = (k) => $(`[data-room="${k}"]`, room);
   let current = null, portal = null, busy = false;
+
+  // the mascot on the frame says one key point at a time; click it for the next
+  const sayBox = field('say');
+  let said = 0;
+  const sayPoint = (i, heard) => {
+    const items = $$('li', field('points'));
+    if (!items.length) return;
+    said = (i + items.length) % items.length;
+    items.forEach((li, k) => li.classList.toggle('is-said', k === said));
+    $('span', sayBox).textContent = items[said].textContent;
+    $('small', sayBox).textContent = t(matchMedia('(hover: none)').matches ? 'Tap me for the next one.' : 'Click me for the next one.');
+    sayBox.classList.toggle('is-heard', Boolean(heard));
+    sayBox.classList.remove('is-new');
+    void sayBox.offsetWidth;
+    sayBox.classList.add('is-new');
+  };
+  const placeMascot = (id) => {
+    const box = field('mascot'), from = $(`.door[data-project="${id}"]`)?.closest('.slot')?.querySelector('.mascot');
+    box.replaceChildren();
+    if (!from) return;
+    const m = from.cloneNode(true);
+    m.classList.remove('is-talking', 'is-trick', 'is-tell', 'is-out', 'is-drawing', 'is-blink');
+    [m, ...$$('[style]', m)].forEach((el) => el.removeAttribute('style'));
+    $('.bubble', m)?.remove();
+    m.setAttribute('aria-label', t('Hear the next key point'));
+    m.addEventListener('click', () => {
+      sayPoint(said + 1, true);
+      const c = CAST[m.dataset.mascot];
+      if (reduceMotion || m.classList.contains('is-tell')) return;
+      m.classList.add('is-tell');
+      Promise.all([playFrames(m, c.tell, c.tellFps, 0), wait(800)]).then(() => m.classList.remove('is-tell'));
+    });
+    box.append(m);
+  };
 
   const fill = (id) => {
     const p = PROJECTS[id];
@@ -872,6 +950,11 @@ const Room = (() => {
     field('url').href = p.url;
     $('span', field('url')).textContent = t(p.cta || 'Visit the live site');
     field('code').href = p.code;
+    room.dataset.theme = id;
+    loadRoomFonts(id);
+    placeMascot(id);
+    // a language switch keeps the point it was on; a fresh visit starts at the first
+    sayPoint(room.open ? said : 0, room.open && sayBox.classList.contains('is-heard'));
   };
 
 
@@ -884,6 +967,7 @@ const Room = (() => {
     const id = door.dataset.project, custom = Boolean(ENTRANCES[id]), entrance = { ...ENTRANCE_DEFAULT, ...ENTRANCES[id] };
     current = { id, door, mascot, cast: castOf(mascot), entrance, mode, custom, fx: [], classes: [], anims: [], stops: [], ...extra };
     if (slot) slot.classList.add('is-entering');
+    loadRoomFonts(id);
     if (mascot) ['--flip', '--lean', '--lx', '--ly'].forEach((v) => mascot.style.removeProperty(v));
     fill(id);
     if (reduceMotion || !Element.prototype.animate) {

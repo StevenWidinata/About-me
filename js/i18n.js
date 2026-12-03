@@ -143,6 +143,9 @@ const ID = {
   'Roll it!': 'Mulai putar!',
   "I'm Pip. I keep score.": 'Aku Pip. Aku yang pegang skor.',
   'Psst: type glitch.': 'Psst: ketik glitch.',
+  'Click me for the next one.': 'Klik aku untuk poin berikutnya.',
+  'Tap me for the next one.': 'Ketuk aku untuk poin berikutnya.',
+  'Hear the next key point': 'Dengar poin penting berikutnya',
   // Xentinel's own depth names
   Shallow: 'Dangkal',
   Mid: 'Sedang',
