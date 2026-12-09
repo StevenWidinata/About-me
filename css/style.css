@@ -754,25 +754,13 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .mascot--pip.is-blink .pip-eyes { transform: scaleY(.12); }
 .mascot--pip.is-trick .pip-fl-r { transform: rotate(-128deg); }
 .mascot--pip .bubble { left: 50%; }
-/* the Lysogenic germ swims in a drop under the lens at the door's foot (main.js moves it; its drawing is 60 x 60) */
-.mascot--germ { width: 112px; height: 112px; left: -72px; top: calc(var(--door-top) + var(--door-w) * 1.8 - 100px); border-radius: 50%; }
-.mascot--germ:focus-visible { border-radius: 50%; }
-.germ-dish {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background:
-    linear-gradient(rgba(243, 235, 221, .4), rgba(243, 235, 221, .4)) 50% 84% / 22px 1px no-repeat,
-    radial-gradient(circle at 44% 38%, #3D1D30, #22101B 58%, #12060D);
-  box-shadow: inset 0 0 0 1px rgba(243, 235, 221, .24), 0 0 0 5px rgba(18, 6, 13, .55), 0 16px 26px -10px rgba(0, 0, 0, .8);
-}
-.germ { position: absolute; left: 50%; top: 50%; width: 80px; height: 80px; margin: -40px 0 0 -40px; }
-.germ svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.germ-dir, .germ-spikes { transform-origin: 30px 30px; }
-.germ-dir { rotate: -.6rad; }
-.germ-eyes { translate: 1.49px -1.02px; }
-.germ-eyes circle { transform-box: fill-box; transform-origin: center; transition: transform 70ms linear; }
-.mascot--germ.is-blink .germ-eyes circle { transform: scaleY(.15); }
+/* Lyso, the Lysogenic germ, stands at the door's foot (its feet sit at 94% of the drawing's height) */
+.mascot--lyso { width: 72px; left: -46px; top: calc(var(--door-top) + var(--door-w) * 1.8 + 8px - 72px * 1.137); }
+.lyso-svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 94%; }
+.mascot--lyso .ly-eye { transform-box: fill-box; transform-origin: center; transition: transform 70ms linear; }
+.mascot--lyso .ly-pupil { transition: translate .2s var(--ease); }
+.mascot--lyso.is-blink .ly-eye { transform: scaleY(.08); }
+.mascot--lyso .bubble { left: 50%; }
 @media (max-width: 860px) {
   .mascot--pip { width: 54px; left: calc(var(--door-w) - 20px); top: calc(var(--door-top) + var(--door-w) * 1.8 + 6px - 54px * 1.31); }
   .mascot--mewy { --s: 3.2; }
@@ -780,8 +768,7 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   .mascot--shift { --s: 1.05; left: -54px; top: calc(var(--door-top) + var(--door-w) * 1.8 - 31px); }
   .mascot--raccoon { width: 62px; left: calc(var(--door-w) - 20px); }
   .mascot--reelo { --s: 2.1; left: -14px; top: calc(var(--door-top) + var(--door-w) * 1.8 * .66 - 37px); }
-  .mascot--germ { width: 90px; height: 90px; left: -56px; top: calc(var(--door-top) + var(--door-w) * 1.8 - 80px); }
-  .mascot--germ .germ { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+  .mascot--lyso { width: 58px; left: -36px; top: calc(var(--door-top) + var(--door-w) * 1.8 + 6px - 58px * 1.137); }
 }
 
 /* what they say when clicked */
@@ -843,7 +830,7 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   .mascot--reelo.is-tell .mascot__sprite { animation: m-wind .7s steps(6) both; }
   .mascot--raccoon.is-tell { transform: translateX(8px) rotate(2deg); }
   .mascot--pip.is-tell .pip-fl-r { animation: pip-flap .8s var(--ease) both; }
-  .mascot--germ.is-tell .germ-spikes { animation: germ-flare .7s var(--ease) both; }
+  .mascot--lyso.is-tell .lyso-svg { animation: lyso-hop .75s both; }
   .mascot--raccoon.is-drawing .rc-arm-r { animation: rc-draw .15s ease-in-out infinite alternate; }
 }
 @keyframes m-stand { 0%, 100% { transform: none; } 35% { transform: translateY(-5px) scaleY(1.08); } 60% { transform: translateY(-5px); } }
@@ -854,7 +841,15 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 @keyframes m-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-16px); } }
 @keyframes m-roll { 0% { transform: translateX(0); } 45% { transform: translateX(46px); } 100% { transform: translateX(0); } }
 @keyframes m-spin { to { transform: rotate(360deg); } }
-@keyframes germ-flare { 0%, 100% { transform: none; } 30% { transform: scale(1.22); } 60% { transform: scale(.94); } }
+/* the hop Lyso does on its own site: squash, spring up, land with a little bounce */
+@keyframes lyso-hop {
+  0% { transform: none; animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
+  14% { transform: translateY(3px) scale(1.1, .86); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  45% { transform: translateY(-22px) scale(.94, 1.08); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  72% { transform: scale(1.06, .94); animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
+  86% { transform: translateY(-3px); }
+  100% { transform: none; }
+}
 @keyframes pip-hop {
   0%, 100% { transform: none; }
   18% { transform: scale(1.04, .94); }
@@ -1117,7 +1112,7 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   text-transform: none;
   color: #F3EBDD;
 }
-.door--lyso .door__plate svg { width: 16px; height: 16px; }
+.door--lyso .door__plate svg { width: 15px; height: 18px; }
 .door--lyso .door__knob { width: 10px; height: 10px; background: #8CF2C7; box-shadow: 0 0 0 1.5px #12060D, 0 3px 5px rgba(0, 0, 0, .5); }
 .ly-tint { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(ellipse 70% 55% at 50% 55%, rgba(140, 242, 199, .42), rgba(140, 242, 199, .1) 75%); opacity: 0; transition: opacity .35s var(--ease); pointer-events: none; }
 .door--lyso.is-infected .ly-tint { opacity: 1; }
@@ -1416,7 +1411,7 @@ html.room-open { overflow: hidden; }
 .room[data-theme="xentinel"] .room__say { right: 46px; bottom: 96px; }
 .room__mascot .mascot--reelo { --s: 3; right: 7%; bottom: -22px; }
 .room[data-theme="reelo"] .room__say { right: 7%; bottom: 48px; }
-.room__mascot .mascot--germ { width: 120px; height: 120px; left: -44px; bottom: -44px; }
+.room__mascot .mascot--lyso { width: 84px; left: -30px; bottom: -22px; }
 .room[data-theme="lyso"] .room__say { left: 92px; bottom: 58px; }
 @media (max-width: 860px) {
   .room__shot { margin-top: 2.25rem; }
@@ -1427,8 +1422,7 @@ html.room-open { overflow: hidden; }
   .room[data-theme="zero"] .room__say { right: 66px; }
   .room[data-theme="sketchy"] .room__say { right: 40px; }
   .room[data-theme="xentinel"] .room__say { right: 34px; bottom: 74px; }
-  .room__mascot .mascot--germ { width: 80px; height: 80px; left: -8px; bottom: -14px; }
-  .room__mascot .mascot--germ .germ { width: 58px; height: 58px; margin: -29px 0 0 -29px; }
+  .room__mascot .mascot--lyso { width: 64px; left: -6px; bottom: -16px; }
   .room[data-theme="lyso"] .room__say { left: 76px; bottom: 56px; }
 }
 

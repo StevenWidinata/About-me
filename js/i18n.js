@@ -160,7 +160,7 @@ const ID = {
   // Lysogenic
   'Open the door to Lysogenic': 'Buka pintu ke Lysogenic',
   'Game · Being built': 'Game · Sedang dibuat',
-  'The Lysogenic germ. Say hi and open the door': 'Kuman Lysogenic. Sapa dan buka pintunya',
+  'Lyso, the Lysogenic germ. Say hi and open the door': 'Lyso, kuman Lysogenic. Sapa dan buka pintunya',
   "Shh. The body hasn't noticed me yet.": 'Sst. Tubuhnya belum sadar aku di sini.',
   'See the game': 'Lihat game-nya',
   "A 3D exploration adventure where you play a germ inside a living body. Slip into cells, hide in them or burst them open, and spread from organ to organ before the body learns your shape. It's still being built, browser first.":

@@ -400,29 +400,9 @@ const CAST = {
   reelo: { blink: 1, trick: [2, 2, 2, 2, 2, 2, 2, 2, 2], fps: 10, end: 2, tell: [2, 2, 2, 2, 2], tellFps: 8, look: 'nudge', line: 'Roll it!' },
   raccoon: { look: 'eyes', pupils: '.rc-pupils', reach: 4.5, line: "Draw badly. I'll judge." },
   pip: { blink: 'eyes', look: 'eyes', pupils: '.pip-eyes', reach: 3, line: "I'm Pip. I keep score." },
-  germ: { blink: 'eyes', look: 'swim', line: "Shh. The body hasn't noticed me yet." },
+  lyso: { blink: 'eyes', look: 'eyes', pupils: '.ly-pupil', reach: 4.5, line: "Shh. The body hasn't noticed me yet." },
 };
 
-/* The Lysogenic germ, drawn as in the game site's field.js: spikes point where it's heading,
-   the two legs trail behind and flick with speed, the eyes look ahead. */
-const Germ = (() => {
-  const el = $('.mascot--germ');
-  if (!el) return null;
-  const body = $('.germ', el);
-  const f = (n) => n.toFixed(2);
-  // paint any copy of the germ (the one by the door, or the one in its room)
-  const paint = (root, look, sp = 0, time = 0) => {
-    const back = look + Math.PI, c = 30;
-    const legs = $$('.germ-leg', root), dir = $('.germ-dir', root), eyes = $('.germ-eyes', root);
-    legs.forEach((p, k) => {
-      const i = k ? 1 : -1, a = back + i * (0.5 - sp * 0.25) + Math.sin(time * 9) * 0.08 * i * sp;
-      p.setAttribute('d', `M${f(c + Math.cos(back) * 7)} ${f(c + Math.sin(back) * 7)}Q${f(c + Math.cos(a) * 14)} ${f(c + Math.sin(a) * 14)} ${f(c + Math.cos(a + i * 0.3) * 19)} ${f(c + Math.sin(a + i * 0.3) * 19)}`);
-    });
-    dir.style.rotate = `${f(look)}rad`;
-    eyes.style.translate = `${f(Math.cos(look) * 1.8)}px ${f(Math.sin(look) * 1.8)}px`;
-  };
-  return { el, body, paint, draw: (look, sp, time) => paint(el, look, sp, time), rest: -0.6 };
-})();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const spriteFrame = (el, f) => { const s = $('.mascot__sprite', el); if (s) s.style.setProperty('--f', f); };
 // play a list of frames once; resolves when done (instantly with reduced motion)
@@ -898,25 +878,25 @@ Object.assign(ENTRANCES, {
   },
 });
 
-// Lysogenic: the germ docks on the door, a mint scan ring fills like on the game site's host cells,
+// Lysogenic: Lyso hops onto the door, a mint scan ring fills like on the game site's host cells,
 // the door turns mint (infected) and bursts into a swarm of copies; the room grows out as a cell membrane
 const px = (n) => `${n.toFixed(1)}px`;
-// the germ's body (not its dish) swims to a point on screen, wiggling side to side
-const germSwim = (ctx, to, ms, wave = 10) => {
-  const b = centre(Germ.body), dx = to.x - b.x, dy = to.y - b.y, d = Math.hypot(dx, dy) || 1;
-  const nx = (-dy / d) * wave, ny = (dx / d) * wave;
-  Germ.draw(Math.atan2(dy, dx), .8, 0);
-  return track(ctx, Germ.body.animate([
-    { transform: 'translate(0px, 0px)' },
-    { transform: `translate(${px(dx * .33 + nx)}, ${px(dy * .33 + ny)})` },
-    { transform: `translate(${px(dx * .66 - nx)}, ${px(dy * .66 - ny)})` },
-    { transform: `translate(${px(dx)}, ${px(dy)})` },
-  ], { duration: ms, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards', composite: 'add' })).finished.then(() => Germ.draw(Math.atan2(dy, dx), 0, 0));
+// Lyso hops from its spot by the door to a point on screen, squashing on take-off and stretching in the air
+const lysoHop = (ctx, to, ms, lift = 70) => {
+  const svg = $('.lyso-svg', ctx.mascot), b = centre(svg), dx = to.x - b.x, dy = to.y - b.y;
+  return track(ctx, svg.animate([
+    { transform: 'translate(0px, 0px) scale(1, 1)' },
+    { transform: 'translate(0px, 4px) scale(1.12, .86)', offset: .14 },
+    { transform: `translate(${px(dx * .5)}, ${px(dy * .5 - lift)}) scale(.94, 1.08)`, offset: .55 },
+    { transform: `translate(${px(dx)}, ${px(dy)}) scale(1.06, .94)`, offset: .9 },
+    { transform: `translate(${px(dx)}, ${px(dy)}) scale(1, 1)` },
+  ], { duration: ms, easing: 'cubic-bezier(.4,0,.4,1)', fill: 'forwards' })).finished;
 };
-// ...and slips inside whatever it's on
-const germSlipIn = (ctx, ms) => {
-  track(ctx, Germ.body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in', fill: 'forwards' }));
-  return track(ctx, Germ.body.animate([{ transform: 'scale(1)' }, { transform: 'scale(.2)' }], { duration: ms, easing: 'ease-in', fill: 'forwards', composite: 'add' })).finished;
+// ...and slips inside whatever it landed on
+const lysoSlipIn = (ctx, ms) => {
+  const svg = $('.lyso-svg', ctx.mascot);
+  track(ctx, svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in', fill: 'forwards' }));
+  return track(ctx, svg.animate([{ transform: 'scale(1)' }, { transform: 'scale(.2)' }], { duration: ms, easing: 'ease-in', fill: 'forwards', composite: 'add' })).finished;
 };
 const lysoSpot = (ctx) => { const f = frameRect(ctx); return { x: f.left + f.width / 2, y: f.top + f.height * .55, w: f.width }; };
 const inSlot = (ctx, cls, at, size) => {
@@ -938,8 +918,8 @@ const infect = (ctx) => {
     { transform: 'none' }, { transform: 'scale(1.03, .97)' }, { transform: 'scale(.98, 1.02)' }, { transform: 'none' },
   ], { duration: 360, easing: 'ease-in-out' });
 };
-const COPY = '<svg viewBox="0 0 60 60"><path d="M38.66 35 30 40l-8.66-5V25L30 20l8.66 5Z" fill="#F3EBDD"/><path d="M39 30h6" stroke="#F3EBDD" stroke-width="2.6" stroke-linecap="round"/><circle cx="47" cy="30" r="3.4" fill="#8CF2C7"/></svg>';
-// the lytic burst: the door pops and copies of the germ spray out
+const COPY = '<svg viewBox="-74 -96 148 180"><g class="lyso" transform="translate(0 0) rotate(0)"><g class="ly-legs-back"><path d="M -6 64 Q -15 67 -7 79" fill="none" stroke="#24122e" stroke-width="13.38" stroke-linecap="round"/><path d="M -6 64 Q -15 67 -7 79" fill="none" stroke="#2f9c74" stroke-width="6.38" stroke-linecap="round"/><ellipse cx="-9" cy="79" rx="6.8" ry="4.25" fill="#ffd23f" stroke="#24122e" stroke-width="2.98"/><path d="M 6 64 Q 15 67 7 79" fill="none" stroke="#24122e" stroke-width="13.38" stroke-linecap="round"/><path d="M 6 64 Q 15 67 7 79" fill="none" stroke="#2f9c74" stroke-width="6.38" stroke-linecap="round"/><ellipse cx="9" cy="79" rx="6.8" ry="4.25" fill="#ffd23f" stroke="#24122e" stroke-width="2.98"/></g><rect x="-9" y="39" width="18" height="22" rx="4" fill="#4fcf9d" stroke="#24122e" stroke-width="3.5"/><line x1="-7.25" y1="46.5" x2="7.25" y2="46.5" stroke="#24122e" stroke-width="2.45"/><line x1="-7.25" y1="54" x2="7.25" y2="54" stroke="#24122e" stroke-width="2.45"/><rect x="-18" y="59" width="36" height="9" rx="4.5" fill="#ffd23f" stroke="#24122e" stroke-width="3.5"/><g class="ly-spikes"><line x1="0" y1="-41" x2="0" y2="-51" stroke="#24122e" stroke-width="12" stroke-linecap="round"/><line x1="0" y1="-41" x2="0" y2="-51" stroke="#4fcf9d" stroke-width="5" stroke-linecap="round"/><g transform="translate(0 -51) rotate(0)"><circle r="8.5" fill="#ffd23f" stroke="#24122e" stroke-width="3.5" stroke-linejoin="round"/><circle cx="-2.97" cy="-2.97" r="2.38" fill="#fff" opacity="0.8"/></g><line x1="-30.47" y1="-27.43" x2="-37.9" y2="-34.13" stroke="#24122e" stroke-width="12" stroke-linecap="round"/><line x1="-30.47" y1="-27.43" x2="-37.9" y2="-34.13" stroke="#4fcf9d" stroke-width="5" stroke-linecap="round"/><g transform="translate(-37.9 -34.13) rotate(-48)"><path d="M -1.02 -8.76 Q 0 -10.62 1.02 -8.76 L 8.33 4.51 Q 9.35 6.38 7.23 6.38 L -7.23 6.38 Q -9.35 6.38 -8.33 4.51 Z" fill="#ff6b5b" stroke="#24122e" stroke-width="3.5" stroke-linejoin="round"/></g><line x1="30.47" y1="-27.43" x2="37.9" y2="-34.13" stroke="#24122e" stroke-width="12" stroke-linecap="round"/><line x1="30.47" y1="-27.43" x2="37.9" y2="-34.13" stroke="#4fcf9d" stroke-width="5" stroke-linecap="round"/><g transform="translate(37.9 -34.13) rotate(48)"><path d="M -8.93 1.7 A 8.93 8.93 0 1 1 8.93 1.7 L 3.83 1.7 A 3.83 3.83 0 1 0 -3.82 1.7 Z" fill="#4cc3ff" stroke="#24122e" stroke-width="3.5" stroke-linejoin="round"/></g></g><path d="M -13.31 -38.08 Q 0 -45 13.31 -38.08 L 29.99 -29.42 Q 43.3 -22.5 43.3 -7.5 L 43.3 7.5 Q 43.3 22.5 29.99 29.42 L 13.31 38.08 Q 0 45 -13.31 38.08 L -29.99 29.42 Q -43.3 22.5 -43.3 7.5 L -43.3 -7.5 Q -43.3 -22.5 -29.99 -29.42 Z" fill="#8cf2c7" stroke="#24122e" stroke-width="4.02" stroke-linejoin="round"/><clipPath id="lyso-body"><path d="M -13.31 -38.08 Q 0 -45 13.31 -38.08 L 29.99 -29.42 Q 43.3 -22.5 43.3 -7.5 L 43.3 7.5 Q 43.3 22.5 29.99 29.42 L 13.31 38.08 Q 0 45 -13.31 38.08 L -29.99 29.42 Q -43.3 22.5 -43.3 7.5 L -43.3 -7.5 Q -43.3 -22.5 -29.99 -29.42 Z"/></clipPath><g clip-path="url(#lyso-body)"><path d="M -43.3 -22.5 L 0 -95 L 43.3 -22.5 L 12.5 -13 L -12.5 -13 Z" fill="#d2fbe9" opacity="0.75"/><path d="M 93.3 -22.5 L 43.3 22.5 L 0 95 L 5 27.5 Z" fill="#4fcf9d" opacity="0.55"/></g><path d="M -13.31 -38.08 Q 0 -45 13.31 -38.08 L 29.99 -29.42 Q 43.3 -22.5 43.3 -7.5 L 43.3 7.5 Q 43.3 22.5 29.99 29.42 L 13.31 38.08 Q 0 45 -13.31 38.08 L -29.99 29.42 Q -43.3 22.5 -43.3 7.5 L -43.3 -7.5 Q -43.3 -22.5 -29.99 -29.42 Z" fill="none" stroke="#24122e" stroke-width="4.02" stroke-linejoin="round"/><ellipse cx="-22.5" cy="-25" rx="6.5" ry="3.5" transform="rotate(-35 -22.5 -25)" fill="#fff" opacity="0.9"/><g class="ly-face"><g class="ly-eye"><ellipse cx="-15" cy="4" rx="10" ry="13" fill="#ffffff" stroke="#24122e" stroke-width="2.75"/><g class="ly-pupil" data-rx="4.5" data-ry="5.2"><circle cx="-15" cy="4" r="5.5" fill="#24122e"/><circle cx="-16.92" cy="1.8" r="1.92" fill="#fff"/></g></g><g class="ly-eye"><ellipse cx="15" cy="4" rx="10" ry="13" fill="#ffffff" stroke="#24122e" stroke-width="2.75"/><g class="ly-pupil" data-rx="4.5" data-ry="5.2"><circle cx="15" cy="4" r="5.5" fill="#24122e"/><circle cx="13.08" cy="1.8" r="1.92" fill="#fff"/></g></g><ellipse cx="-27.5" cy="18" rx="5.5" ry="3" fill="#ff8a7a" opacity="0.55"/><ellipse cx="27.5" cy="18" rx="5.5" ry="3" fill="#ff8a7a" opacity="0.55"/><path d="M -5 21.5 Q 0 27 5 21.5" fill="none" stroke="#24122e" stroke-width="2.75" stroke-linecap="round"/></g><g class="ly-legs-front"><path d="M -12 64 Q -23 67 -14 79" fill="none" stroke="#24122e" stroke-width="14.5" stroke-linecap="round"/><path d="M -12 64 Q -23 67 -14 79" fill="none" stroke="#4fcf9d" stroke-width="7.5" stroke-linecap="round"/><ellipse cx="-16" cy="79" rx="8" ry="5" fill="#ffd23f" stroke="#24122e" stroke-width="2.98"/><path d="M 12 64 Q 23 67 14 79" fill="none" stroke="#24122e" stroke-width="14.5" stroke-linecap="round"/><path d="M 12 64 Q 23 67 14 79" fill="none" stroke="#4fcf9d" stroke-width="7.5" stroke-linecap="round"/><ellipse cx="16" cy="79" rx="8" ry="5" fill="#ffd23f" stroke="#24122e" stroke-width="2.98"/></g></g></svg>';
+// the lytic burst: the door pops and tiny copies of Lyso spray out
 const lyticBurst = (ctx, at, n) => {
   inSlot(ctx, 'fx-pop', at, at.w * 1.6).animate([{ transform: 'scale(.15)', opacity: .9 }, { transform: 'scale(1)', opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
   fxEl(ctx, 'fx-flash fx-flash--mint', $('.door__frame', ctx.door)).animate([{ opacity: 0 }, { opacity: .7, offset: .2 }, { opacity: 0 }], { duration: 320 });
@@ -971,10 +951,9 @@ const membranePortal = (ctx) => {
 ENTRANCES.lyso = {
   short: async (ctx) => {
     const at = lysoSpot(ctx);
-    if (ctx.mascot && Germ) {
-      ctx.stops.push(() => Germ.draw(Germ.rest));
-      await germSwim(ctx, at, 340, 5);
-      germSlipIn(ctx, 160);
+    if (ctx.mascot) {
+      await lysoHop(ctx, at, 420, 40);
+      lysoSlipIn(ctx, 160);
     }
     infect(ctx);
     await scanRing(ctx, at, at.w * .34, 300);
@@ -983,14 +962,14 @@ ENTRANCES.lyso = {
   },
   long: async (ctx) => {
     const at = lysoSpot(ctx);
-    ctx.stops.push(() => Germ.draw(Germ.rest));
     say(ctx);
-    await germSwim(ctx, at, 720, 14);
+    await wait(700);
     hush(ctx);
+    await lysoHop(ctx, at, 640, 90);
     // docked: the scan ring fills around it, then the cell is its
     await scanRing(ctx, at, at.w * .26, 700);
     infect(ctx);
-    await germSlipIn(ctx, 240);
+    await lysoSlipIn(ctx, 240);
     await wait(140);
     lyticBurst(ctx, at, 18);
     await wait(240);
@@ -1073,7 +1052,6 @@ const Room = (() => {
     m.classList.remove('is-talking', 'is-trick', 'is-tell', 'is-out', 'is-drawing', 'is-blink');
     [m, ...$$('[style]', m)].forEach((el) => el.removeAttribute('style'));
     $('.bubble', m)?.remove();
-    if (Germ && m.dataset.mascot === 'germ') Germ.paint(m, Germ.rest);
     m.setAttribute('aria-label', t('Hear the next key point'));
     m.addEventListener('click', () => {
       sayPoint(said + 1, true);
@@ -1304,40 +1282,6 @@ $$('.hall .slot').forEach((slot) => {
   let px = 0, py = 0, queued = false;
   const clamp = (v) => Math.max(-1, Math.min(1, v));
 
-  // the Lysogenic germ swims after the cursor inside its drop, like on the game site, and turns to face it.
-  // It runs only while it still has somewhere to go, then stops.
-  const swim = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, cx: 0, cy: 0, look: Germ ? Germ.rest : 0, t: 0, on: false, last: 0 };
-  const turn = (from, to) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from));
-  const swimStep = (now) => {
-    const dt = Math.min(.05, (now - swim.last) / 1000);
-    swim.last = now;
-    if (!idle(Germ.el)) { swim.on = false; return; }
-    swim.t += dt;
-    swim.vx += ((swim.tx - swim.x) * 60 - swim.vx * 14) * dt;
-    swim.vy += ((swim.ty - swim.y) * 60 - swim.vy * 14) * dt;
-    swim.x += swim.vx * dt;
-    swim.y += swim.vy * dt;
-    const sp = Math.hypot(swim.vx, swim.vy), far = Math.hypot(swim.cx - swim.x, swim.cy - swim.y);
-    // head where it's going while it swims, and towards the cursor once it's there
-    const aim = sp > 40 ? Math.atan2(swim.vy, swim.vx) : far >= 8 ? Math.atan2(swim.cy - swim.y, swim.cx - swim.x) : swim.look;
-    const want = turn(swim.look, aim);
-    swim.look += (want - swim.look) * Math.min(1, dt * 10);
-    Germ.body.style.translate = `${swim.x.toFixed(1)}px ${swim.y.toFixed(1)}px`;
-    Germ.draw(swim.look, Math.min(1, sp / 300), swim.t);
-    if (sp < 1.5 && Math.hypot(swim.tx - swim.x, swim.ty - swim.y) < .5 && Math.abs(want - swim.look) < .01) {
-      swim.on = false;
-      Germ.draw(swim.look, 0, 0);
-      return;
-    }
-    requestAnimationFrame(swimStep);
-  };
-  // dx, dy: the cursor from the middle of the drop; the germ goes as far towards it as the drop allows
-  const swimTo = (m, dx, dy, r) => {
-    if (m.closest('.slot').style.visibility === 'hidden') return;
-    const reach = r.width / 2 - 24, d = Math.hypot(dx, dy) || 1, k = Math.min(1, reach / d);
-    Object.assign(swim, { tx: dx * k, ty: dy * k, cx: dx, cy: dy });
-    if (!swim.on) { swim.on = true; swim.last = performance.now(); requestAnimationFrame(swimStep); }
-  };
   const look = () => {
     queued = false;
     // measure all of them before moving any, so the browser lays out once instead of once per mascot
@@ -1358,10 +1302,8 @@ $$('.hall .slot').forEach((slot) => {
         m.style.setProperty('--ly', Math.abs(dy) > 60 ? Math.sign(dy) : 0);
       } else if (c.look === 'eyes') {
         const k = Math.min(1, d / 160) * c.reach;
-        const p = $(c.pupils, m);
-        if (p) p.style.translate = `${(dx / d * k).toFixed(2)}px ${(dy / d * k).toFixed(2)}px`;
-      } else if (c.look === 'swim' && Germ) {
-        swimTo(m, dx, dy, r);
+        const to = `${(dx / d * k).toFixed(2)}px ${(dy / d * k).toFixed(2)}px`;
+        $$(c.pupils, m).forEach((p) => { p.style.translate = to; });
       }
     });
   };
