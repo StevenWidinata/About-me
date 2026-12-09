@@ -389,7 +389,7 @@ const Intro = (() => {
       comet.P[k * 3] = cp.x; comet.P[k * 3 + 1] = cp.y; comet.P[k * 3 + 2] = cp.z;
       comet.S[k] = k === 0 ? 7 : 4.2 * (1 - f) + .4;
       comet.A[k] = uk < 0 || u < 0 ? 0 : fade * (k === 0 ? 1 : Math.pow(1 - f, 1.5) * .85);
-      comet.C.set([1, .93 - f * .2, .8 - f * .35], k * 3);
+      comet.C[k * 3] = 1; comet.C[k * 3 + 1] = .93 - f * .2; comet.C[k * 3 + 2] = .8 - f * .35;
     }
     comet.commit();
   }

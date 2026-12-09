@@ -337,14 +337,15 @@ const Space = (() => {
       const c = comets[i], u = (now - c.t0) / c.dur;
       if (u > 1.25) { c.t.dispose(); comets.splice(i, 1); continue; }
       const fade = Math.min(1, u * 6, (1.25 - u) * 5);
-      const n = c.t.n;
-      for (let k = 0; k < n; k++) {
+      const { n, P, S, A, C } = c.t;
+      for (let k = 0, j = 0; k < n; k++, j += 3) { // written in place: no new arrays every frame for the garbage collector
         const uk = u - k * c.step, f = k / n;
         v1.copy(c.a).lerp(c.b, uk);
-        c.t.P.set([v1.x, v1.y, v1.z], k * 3);
-        c.t.S[k] = c.head * (k === 0 ? 2.6 : 1.4 * (1 - f));
-        c.t.A[k] = uk < 0 ? 0 : fade * (k === 0 ? 1 : Math.pow(1 - f, 1.7) * .8);
-        c.t.C.set(c.warm ? [1, .86 - f * .25, .68 - f * .35] : [.98, .97 - f * .1, .95 - f * .2], k * 3);
+        P[j] = v1.x; P[j + 1] = v1.y; P[j + 2] = v1.z;
+        S[k] = c.head * (k === 0 ? 2.6 : 1.4 * (1 - f));
+        A[k] = uk < 0 ? 0 : fade * (k === 0 ? 1 : Math.pow(1 - f, 1.7) * .8);
+        if (c.warm) { C[j] = 1; C[j + 1] = .86 - f * .25; C[j + 2] = .68 - f * .35; }
+        else { C[j] = .98; C[j + 1] = .97 - f * .1; C[j + 2] = .95 - f * .2; }
       }
       c.t.commit();
     }
@@ -407,9 +408,15 @@ const Space = (() => {
   }
   function loop(now) {
     if (!running) return;
-    // on the site, rest while the tab is hidden or a project room covers the page
-    if (!(mode === 'site' && html.classList.contains('room-open'))) render(now);
     raf = requestAnimationFrame(loop);
+    if (mode === 'site') {
+      // rest while a project room covers the page (and, via start/stop, while the tab is hidden)
+      if (html.classList.contains('room-open')) return;
+      // with no comet in flight nothing moves more than a fraction of a pixel a frame, so 30 fps looks the same as 60
+      // and halves the GPU work behind the page; comets still get every frame
+      if (!comets.length && now - last < 30) return;
+    }
+    render(now);
   }
   function start() {
     if (running || reduce || document.hidden) return;
