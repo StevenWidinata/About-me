@@ -66,9 +66,11 @@ const t = (s) => (lang === 'id' && ID[s]) || s;
   const nav = $('#nav');
   const toggle = $('.menu-toggle');
 
-  const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 20);
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  // scrolled past 20px: watched with a 20px marker at the top of the page, so scrolling never reads layout
+  const mark = Object.assign(document.createElement('div'), { ariaHidden: 'true' });
+  mark.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:20px;pointer-events:none;visibility:hidden';
+  document.body.prepend(mark);
+  new IntersectionObserver(([e]) => header.classList.toggle('is-scrolled', !e.isIntersecting)).observe(mark);
 
   const setMenu = (open) => {
     nav.classList.toggle('is-open', open);
@@ -101,23 +103,25 @@ const t = (s) => (lang === 'id' && ID[s]) || s;
   const line = $('.timeline');
   if (!line) return;
   const items = $$('.timeline__item', line);
+  const stars = items.map((it) => $('.timeline__star', it));
   let ticking = false;
 
   const update = () => {
     ticking = false;
+    // read every position first, then write, so the browser lays out once a frame
     const r = line.getBoundingClientRect();
+    const tops = stars.map((s) => s.getBoundingClientRect().top);
     const mark = innerHeight * .6; // the "reading point" on screen
     const p = Math.min(1, Math.max(0, (mark - r.top) / r.height));
     line.style.setProperty('--progress', p.toFixed(4));
-    items.forEach((it) => {
-      const star = $('.timeline__star', it).getBoundingClientRect();
-      it.classList.toggle('is-lit', star.top < mark);
-    });
+    items.forEach((it, i) => it.classList.toggle('is-lit', tops[i] < mark));
   };
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  // only measured while the path is near the screen; it is brought up to date the moment it comes near
+  let near = false;
+  const onScroll = () => { if (near && !ticking) { ticking = true; requestAnimationFrame(update); } };
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; update(); }, { rootMargin: '150px 0px' }).observe(line);
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
-  update();
 })();
 
 
@@ -379,6 +383,8 @@ const Hall = (() => {
   addEventListener('resize', () => { measure(); layout(); });
   measure();
   layout();
+  // the mascots' endless idle loops rest while the hall is well out of sight
+  new IntersectionObserver(([e]) => hall.classList.toggle('is-away', !e.isIntersecting), { rootMargin: '200px 0px' }).observe(hall);
   return { bring };
 })();
 
@@ -1334,10 +1340,12 @@ $$('.hall .slot').forEach((slot) => {
   };
   const look = () => {
     queued = false;
-    mascots.forEach((m) => {
+    // measure all of them before moving any, so the browser lays out once instead of once per mascot
+    const rects = mascots.map((m) => (idle(m) ? m.getBoundingClientRect() : null));
+    mascots.forEach((m, i) => {
       const c = CAST[m.dataset.mascot];
-      if (!idle(m)) { m.style.removeProperty('--flip'); m.style.removeProperty('--lean'); m.style.removeProperty('--lx'); m.style.removeProperty('--ly'); return; }
-      const r = m.getBoundingClientRect();
+      const r = rects[i];
+      if (!r) { m.style.removeProperty('--flip'); m.style.removeProperty('--lean'); m.style.removeProperty('--lx'); m.style.removeProperty('--ly'); return; }
       const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
       const d = Math.hypot(dx, dy) || 1;
       if (c.look === 'flip') {

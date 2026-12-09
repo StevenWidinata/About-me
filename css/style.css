@@ -834,6 +834,9 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   .mascot--raccoon.is-trick .rc-all { animation: rc-flip .9s cubic-bezier(.3, .7, .3, 1) both; }
   .mascot--raccoon .rc-eyes { transform-origin: center; animation: rc-blink 4.6s infinite; }
   .mascot--raccoon .rc-tail { transform-origin: 0% 100%; animation: rc-tail 2.6s ease-in-out infinite alternate; }
+  /* out of sight (or under an open room) the loops pause: SVG animations restyle, lay out and repaint every frame */
+  .hall.is-away .mascot--raccoon :is(.rc-eyes, .rc-tail),
+  html.room-open .hall .mascot--raccoon :is(.rc-eyes, .rc-tail) { animation-play-state: paused; }
   /* tells: one small move when you come near the door */
   .mascot--mewy.is-tell .mascot__sprite { animation: m-stand .6s var(--ease) both; }
   .mascot--ping.is-tell .mascot__sprite { animation: m-swing 1s ease-in-out both; }
