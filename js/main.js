@@ -259,6 +259,23 @@ const PROJECTS = {
     ],
     tech: ['Kotlin', 'Android', 'Accessibility Service', 'Home screen widgets'],
   },
+  lyso: {
+    name: 'Lysogenic',
+    kind: 'Game · Being built',
+    img: 'assets/covers/lysogenic.jpg',
+    host: 'lysogenic.vercel.app',
+    url: 'https://lysogenic.vercel.app',
+    code: 'https://github.com/StevenWidinata/Lysogenic',
+    cta: 'See the game',
+    desc: "A 3D exploration adventure where you play a germ inside a living body. Slip into cells, hide in them or burst them open, and spread from organ to organ before the body learns your shape. It's still being built, browser first.",
+    points: [
+      'Hide in a cell to spread quietly, or burst it into a swarm of copies',
+      'The lungs breathe and the heart beats, and every level moves with them',
+      'Antibodies learn your spike, so you mutate to lose them',
+      'The bloodstream and the lungs are built so far',
+    ],
+    tech: ['Unity 6', 'C#', 'WebGL', 'Canvas 2D', 'GSAP'],
+  },
 };
 
 /* ---------- The hall: doors on a curved wall; drag, swipe, arrows or keys turn the room ---------- */
@@ -377,7 +394,29 @@ const CAST = {
   reelo: { blink: 1, trick: [2, 2, 2, 2, 2, 2, 2, 2, 2], fps: 10, end: 2, tell: [2, 2, 2, 2, 2], tellFps: 8, look: 'nudge', line: 'Roll it!' },
   raccoon: { look: 'eyes', pupils: '.rc-pupils', reach: 4.5, line: "Draw badly. I'll judge." },
   pip: { blink: 'eyes', look: 'eyes', pupils: '.pip-eyes', reach: 3, line: "I'm Pip. I keep score." },
+  germ: { blink: 'eyes', look: 'swim', line: "Shh. The body hasn't noticed me yet." },
 };
+
+/* The Lysogenic germ, drawn as in the game site's field.js: spikes point where it's heading,
+   the two legs trail behind and flick with speed, the eyes look ahead. */
+const Germ = (() => {
+  const el = $('.mascot--germ');
+  if (!el) return null;
+  const body = $('.germ', el);
+  const f = (n) => n.toFixed(2);
+  // paint any copy of the germ (the one by the door, or the one in its room)
+  const paint = (root, look, sp = 0, time = 0) => {
+    const back = look + Math.PI, c = 30;
+    const legs = $$('.germ-leg', root), dir = $('.germ-dir', root), eyes = $('.germ-eyes', root);
+    legs.forEach((p, k) => {
+      const i = k ? 1 : -1, a = back + i * (0.5 - sp * 0.25) + Math.sin(time * 9) * 0.08 * i * sp;
+      p.setAttribute('d', `M${f(c + Math.cos(back) * 7)} ${f(c + Math.sin(back) * 7)}Q${f(c + Math.cos(a) * 14)} ${f(c + Math.sin(a) * 14)} ${f(c + Math.cos(a + i * 0.3) * 19)} ${f(c + Math.sin(a + i * 0.3) * 19)}`);
+    });
+    dir.style.rotate = `${f(look)}rad`;
+    eyes.style.translate = `${f(Math.cos(look) * 1.8)}px ${f(Math.sin(look) * 1.8)}px`;
+  };
+  return { el, body, paint, draw: (look, sp, time) => paint(el, look, sp, time), rest: -0.6 };
+})();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const spriteFrame = (el, f) => { const s = $('.mascot__sprite', el); if (s) s.style.setProperty('--f', f); };
 // play a list of frames once; resolves when done (instantly with reduced motion)
@@ -853,6 +892,107 @@ Object.assign(ENTRANCES, {
   },
 });
 
+// Lysogenic: the germ docks on the door, a mint scan ring fills like on the game site's host cells,
+// the door turns mint (infected) and bursts into a swarm of copies; the room grows out as a cell membrane
+const px = (n) => `${n.toFixed(1)}px`;
+// the germ's body (not its dish) swims to a point on screen, wiggling side to side
+const germSwim = (ctx, to, ms, wave = 10) => {
+  const b = centre(Germ.body), dx = to.x - b.x, dy = to.y - b.y, d = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / d) * wave, ny = (dx / d) * wave;
+  Germ.draw(Math.atan2(dy, dx), .8, 0);
+  return track(ctx, Germ.body.animate([
+    { transform: 'translate(0px, 0px)' },
+    { transform: `translate(${px(dx * .33 + nx)}, ${px(dy * .33 + ny)})` },
+    { transform: `translate(${px(dx * .66 - nx)}, ${px(dy * .66 - ny)})` },
+    { transform: `translate(${px(dx)}, ${px(dy)})` },
+  ], { duration: ms, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards', composite: 'add' })).finished.then(() => Germ.draw(Math.atan2(dy, dx), 0, 0));
+};
+// ...and slips inside whatever it's on
+const germSlipIn = (ctx, ms) => {
+  track(ctx, Germ.body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in', fill: 'forwards' }));
+  return track(ctx, Germ.body.animate([{ transform: 'scale(1)' }, { transform: 'scale(.2)' }], { duration: ms, easing: 'ease-in', fill: 'forwards', composite: 'add' })).finished;
+};
+const lysoSpot = (ctx) => { const f = frameRect(ctx); return { x: f.left + f.width / 2, y: f.top + f.height * .55, w: f.width }; };
+const inSlot = (ctx, cls, at, size) => {
+  const slot = ctx.door.closest('.slot'), sr = slot.getBoundingClientRect();
+  const e = fxEl(ctx, cls, slot);
+  Object.assign(e.style, { left: px(at.x - sr.left), top: px(at.y - sr.top), width: px(size), height: px(size), margin: px(-size / 2) });
+  return e;
+};
+// a progress ring that fills clockwise from the top, as the site draws a cell being scanned
+const scanRing = (ctx, at, r, ms) => {
+  const box = inSlot(ctx, 'fx-scan', at, r * 2 + 8);
+  box.innerHTML = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="1" transform="rotate(-90 50 50)"/></svg>';
+  $('circle', box).animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms, easing: 'cubic-bezier(.3,0,.5,1)', fill: 'forwards' });
+  return wait(ms);
+};
+const infect = (ctx) => {
+  addCls(ctx, ctx.door, 'is-infected');
+  $('.door__leaf', ctx.door).animate([
+    { transform: 'none' }, { transform: 'scale(1.03, .97)' }, { transform: 'scale(.98, 1.02)' }, { transform: 'none' },
+  ], { duration: 360, easing: 'ease-in-out' });
+};
+const COPY = '<svg viewBox="0 0 60 60"><path d="M38.66 35 30 40l-8.66-5V25L30 20l8.66 5Z" fill="#F3EBDD"/><path d="M39 30h6" stroke="#F3EBDD" stroke-width="2.6" stroke-linecap="round"/><circle cx="47" cy="30" r="3.4" fill="#8CF2C7"/></svg>';
+// the lytic burst: the door pops and copies of the germ spray out
+const lyticBurst = (ctx, at, n) => {
+  inSlot(ctx, 'fx-pop', at, at.w * 1.6).animate([{ transform: 'scale(.15)', opacity: .9 }, { transform: 'scale(1)', opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'forwards' });
+  fxEl(ctx, 'fx-flash fx-flash--mint', $('.door__frame', ctx.door)).animate([{ opacity: 0 }, { opacity: .7, offset: .2 }, { opacity: 0 }], { duration: 320 });
+  addCls(ctx, ctx.door, 'is-gone');
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + Math.random() * .4, dist = at.w * (.45 + Math.random() * .55);
+    const c = inSlot(ctx, 'fx-copy', at, 16 + Math.random() * 8);
+    c.innerHTML = COPY;
+    const end = `translate(${px(Math.cos(a) * dist)}, ${px(Math.sin(a) * dist)}) rotate(${a.toFixed(2)}rad)`;
+    c.animate([
+      { transform: `translate(0px, 0px) rotate(${a.toFixed(2)}rad) scale(.3)`, opacity: 0 },
+      { opacity: 1, offset: .12 },
+      { opacity: 1, offset: .6 },
+      { transform: `${end} scale(1)`, opacity: 0 },
+    ], { duration: 600 + Math.random() * 220, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
+  }
+};
+// the doorway grows into the room as a wobbly membrane, mint at first, then clear
+const membranePortal = (ctx) => {
+  const [a, z] = archFrames(ctx), mid = {};
+  ['left', 'top', 'width', 'height'].forEach((p) => { mid[p] = `${(parseFloat(a[p]) + parseFloat(z[p])) / 2}px`; });
+  const tint = (c) => `inset 0 0 0 200vmax ${c}`;
+  return [
+    { ...a, borderRadius: '50% 50% 46% 54% / 44% 48% 52% 56%', boxShadow: tint('rgba(140, 242, 199, .42)') },
+    { ...mid, borderRadius: '46% 54% 52% 48% / 52% 46% 54% 48%', filter: 'brightness(.85)', boxShadow: tint('rgba(34, 16, 27, .5)') },
+    { ...z, borderRadius: '0% 0% 0% 0% / 0% 0% 0% 0%', boxShadow: tint('rgba(34, 16, 27, 0)') },
+  ];
+};
+ENTRANCES.lyso = {
+  short: async (ctx) => {
+    const at = lysoSpot(ctx);
+    if (ctx.mascot && Germ) {
+      ctx.stops.push(() => Germ.draw(Germ.rest));
+      await germSwim(ctx, at, 340, 5);
+      germSlipIn(ctx, 160);
+    }
+    infect(ctx);
+    await scanRing(ctx, at, at.w * .34, 300);
+    lyticBurst(ctx, at, 12);
+    await wait(180);
+  },
+  long: async (ctx) => {
+    const at = lysoSpot(ctx);
+    ctx.stops.push(() => Germ.draw(Germ.rest));
+    say(ctx);
+    await germSwim(ctx, at, 720, 14);
+    hush(ctx);
+    // docked: the scan ring fills around it, then the cell is its
+    await scanRing(ctx, at, at.w * .26, 700);
+    infect(ctx);
+    await germSlipIn(ctx, 240);
+    await wait(140);
+    lyticBurst(ctx, at, 18);
+    await wait(240);
+  },
+  portal: membranePortal,
+  portalMs: { short: 640, long: 900 },
+};
+
 /* ---------- Each room's own fonts ----------
    Their styles are added once, when the hall first comes into view and the browser is idle
    (adding a stylesheet mid-animation would restyle the whole page); a room's font files are
@@ -864,8 +1004,9 @@ const ROOM_FONTS = {
   sketchy: ['600 1em "DynaPuff"', '"Bricolage Grotesque"', '600 1em "Caveat"'],
   xentinel: ['700 1em "Bricolage Grotesque"', '"Figtree"', '600 1em "Figtree"'],
   reelo: ['"Jersey 15"', '"Rubik"', '500 1em "Rubik"'],
+  lyso: ['600 1em "Fraunces"', '"Atkinson Hyperlegible Next"', '700 1em "Atkinson Hyperlegible Next"', '"Atkinson Hyperlegible Mono"'],
 };
-const ROOM_FONT_CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Caveat:wght@600&family=DynaPuff:wght@600&family=Figtree:wght@400;500;600&family=Jersey+15&family=Orbitron:wght@700;900&family=Press+Start+2P&family=Rubik:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap';
+const ROOM_FONT_CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Atkinson+Hyperlegible+Mono&family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Caveat:wght@600&family=DynaPuff:wght@600&family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..700,100,1&family=Jersey+15&family=Orbitron:wght@700;900&family=Press+Start+2P&family=Rubik:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap';
 let roomFontCss = null;
 const addRoomFontCss = () => {
   if (!roomFontCss) {
@@ -926,6 +1067,7 @@ const Room = (() => {
     m.classList.remove('is-talking', 'is-trick', 'is-tell', 'is-out', 'is-drawing', 'is-blink');
     [m, ...$$('[style]', m)].forEach((el) => el.removeAttribute('style'));
     $('.bubble', m)?.remove();
+    if (Germ && m.dataset.mascot === 'germ') Germ.paint(m, Germ.rest);
     m.setAttribute('aria-label', t('Hear the next key point'));
     m.addEventListener('click', () => {
       sayPoint(said + 1, true);
@@ -1155,6 +1297,41 @@ $$('.hall .slot').forEach((slot) => {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   let px = 0, py = 0, queued = false;
   const clamp = (v) => Math.max(-1, Math.min(1, v));
+
+  // the Lysogenic germ swims after the cursor inside its drop, like on the game site, and turns to face it.
+  // It runs only while it still has somewhere to go, then stops.
+  const swim = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, cx: 0, cy: 0, look: Germ ? Germ.rest : 0, t: 0, on: false, last: 0 };
+  const turn = (from, to) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  const swimStep = (now) => {
+    const dt = Math.min(.05, (now - swim.last) / 1000);
+    swim.last = now;
+    if (!idle(Germ.el)) { swim.on = false; return; }
+    swim.t += dt;
+    swim.vx += ((swim.tx - swim.x) * 60 - swim.vx * 14) * dt;
+    swim.vy += ((swim.ty - swim.y) * 60 - swim.vy * 14) * dt;
+    swim.x += swim.vx * dt;
+    swim.y += swim.vy * dt;
+    const sp = Math.hypot(swim.vx, swim.vy), far = Math.hypot(swim.cx - swim.x, swim.cy - swim.y);
+    // head where it's going while it swims, and towards the cursor once it's there
+    const aim = sp > 40 ? Math.atan2(swim.vy, swim.vx) : far >= 8 ? Math.atan2(swim.cy - swim.y, swim.cx - swim.x) : swim.look;
+    const want = turn(swim.look, aim);
+    swim.look += (want - swim.look) * Math.min(1, dt * 10);
+    Germ.body.style.translate = `${swim.x.toFixed(1)}px ${swim.y.toFixed(1)}px`;
+    Germ.draw(swim.look, Math.min(1, sp / 300), swim.t);
+    if (sp < 1.5 && Math.hypot(swim.tx - swim.x, swim.ty - swim.y) < .5 && Math.abs(want - swim.look) < .01) {
+      swim.on = false;
+      Germ.draw(swim.look, 0, 0);
+      return;
+    }
+    requestAnimationFrame(swimStep);
+  };
+  // dx, dy: the cursor from the middle of the drop; the germ goes as far towards it as the drop allows
+  const swimTo = (m, dx, dy, r) => {
+    if (m.closest('.slot').style.visibility === 'hidden') return;
+    const reach = r.width / 2 - 24, d = Math.hypot(dx, dy) || 1, k = Math.min(1, reach / d);
+    Object.assign(swim, { tx: dx * k, ty: dy * k, cx: dx, cy: dy });
+    if (!swim.on) { swim.on = true; swim.last = performance.now(); requestAnimationFrame(swimStep); }
+  };
   const look = () => {
     queued = false;
     mascots.forEach((m) => {
@@ -1175,6 +1352,8 @@ $$('.hall .slot').forEach((slot) => {
         const k = Math.min(1, d / 160) * c.reach;
         const p = $(c.pupils, m);
         if (p) p.style.translate = `${(dx / d * k).toFixed(2)}px ${(dy / d * k).toFixed(2)}px`;
+      } else if (c.look === 'swim' && Germ) {
+        swimTo(m, dx, dy, r);
       }
     });
   };

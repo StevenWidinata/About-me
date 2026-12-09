@@ -754,6 +754,25 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .mascot--pip.is-blink .pip-eyes { transform: scaleY(.12); }
 .mascot--pip.is-trick .pip-fl-r { transform: rotate(-128deg); }
 .mascot--pip .bubble { left: 50%; }
+/* the Lysogenic germ swims in a drop under the lens at the door's foot (main.js moves it; its drawing is 60 x 60) */
+.mascot--germ { width: 112px; height: 112px; left: -72px; top: calc(var(--door-top) + var(--door-w) * 1.8 - 100px); border-radius: 50%; }
+.mascot--germ:focus-visible { border-radius: 50%; }
+.germ-dish {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    linear-gradient(rgba(243, 235, 221, .4), rgba(243, 235, 221, .4)) 50% 84% / 22px 1px no-repeat,
+    radial-gradient(circle at 44% 38%, #3D1D30, #22101B 58%, #12060D);
+  box-shadow: inset 0 0 0 1px rgba(243, 235, 221, .24), 0 0 0 5px rgba(18, 6, 13, .55), 0 16px 26px -10px rgba(0, 0, 0, .8);
+}
+.germ { position: absolute; left: 50%; top: 50%; width: 80px; height: 80px; margin: -40px 0 0 -40px; }
+.germ svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.germ-dir, .germ-spikes { transform-origin: 30px 30px; }
+.germ-dir { rotate: -.6rad; }
+.germ-eyes { translate: 1.49px -1.02px; }
+.germ-eyes circle { transform-box: fill-box; transform-origin: center; transition: transform 70ms linear; }
+.mascot--germ.is-blink .germ-eyes circle { transform: scaleY(.15); }
 @media (max-width: 860px) {
   .mascot--pip { width: 54px; left: calc(var(--door-w) - 20px); top: calc(var(--door-top) + var(--door-w) * 1.8 + 6px - 54px * 1.31); }
   .mascot--mewy { --s: 3.2; }
@@ -761,6 +780,8 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   .mascot--shift { --s: 1.05; left: -54px; top: calc(var(--door-top) + var(--door-w) * 1.8 - 31px); }
   .mascot--raccoon { width: 62px; left: calc(var(--door-w) - 20px); }
   .mascot--reelo { --s: 2.1; left: -14px; top: calc(var(--door-top) + var(--door-w) * 1.8 * .66 - 37px); }
+  .mascot--germ { width: 90px; height: 90px; left: -56px; top: calc(var(--door-top) + var(--door-w) * 1.8 - 80px); }
+  .mascot--germ .germ { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
 }
 
 /* what they say when clicked */
@@ -819,6 +840,7 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   .mascot--reelo.is-tell .mascot__sprite { animation: m-wind .7s steps(6) both; }
   .mascot--raccoon.is-tell { transform: translateX(8px) rotate(2deg); }
   .mascot--pip.is-tell .pip-fl-r { animation: pip-flap .8s var(--ease) both; }
+  .mascot--germ.is-tell .germ-spikes { animation: germ-flare .7s var(--ease) both; }
   .mascot--raccoon.is-drawing .rc-arm-r { animation: rc-draw .15s ease-in-out infinite alternate; }
 }
 @keyframes m-stand { 0%, 100% { transform: none; } 35% { transform: translateY(-5px) scaleY(1.08); } 60% { transform: translateY(-5px); } }
@@ -829,6 +851,7 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 @keyframes m-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-16px); } }
 @keyframes m-roll { 0% { transform: translateX(0); } 45% { transform: translateX(46px); } 100% { transform: translateX(0); } }
 @keyframes m-spin { to { transform: rotate(360deg); } }
+@keyframes germ-flare { 0%, 100% { transform: none; } 30% { transform: scale(1.22); } 60% { transform: scale(.94); } }
 @keyframes pip-hop {
   0%, 100% { transform: none; }
   18% { transform: scale(1.04, .94); }
@@ -1075,6 +1098,30 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .door--xentinel .door__plate svg { width: 15px; height: 15px; }
 .door--xentinel .door__knob { width: 10px; height: 10px; background: #D42B34; box-shadow: 0 0 0 1.5px #04162A, 0 3px 5px rgba(0, 0, 0, .5); }
 
+/* Lysogenic: a microscope slide of the host's blood in plasma plum and cream, one cell already infected in mint */
+.door--lyso { --wood: #1A0A14; }
+.door--lyso .door__plate {
+  gap: 6px;
+  padding: 5px 10px 6px 7px;
+  border-radius: 8px;
+  background: #22101B;
+  box-shadow: 0 0 0 1px rgba(243, 235, 221, .22), 0 4px 0 #12060D, 0 8px 14px rgba(0, 0, 0, .5);
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "opsz" 48, "SOFT" 100, "WONK" 1;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-transform: none;
+  color: #F3EBDD;
+}
+.door--lyso .door__plate svg { width: 16px; height: 16px; }
+.door--lyso .door__knob { width: 10px; height: 10px; background: #8CF2C7; box-shadow: 0 0 0 1.5px #12060D, 0 3px 5px rgba(0, 0, 0, .5); }
+.ly-tint { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(ellipse 70% 55% at 50% 55%, rgba(140, 242, 199, .42), rgba(140, 242, 199, .1) 75%); opacity: 0; transition: opacity .35s var(--ease); pointer-events: none; }
+.door--lyso.is-infected .ly-tint { opacity: 1; }
+.door--lyso .ly-hosts, .door--lyso .ly-nuclei { transition: fill .35s, stroke .35s, fill-opacity .35s, stroke-opacity .35s; }
+.door--lyso.is-infected .ly-hosts { fill: #8CF2C7; fill-opacity: .28; stroke: #8CF2C7; stroke-opacity: .95; }
+.door--lyso.is-infected .ly-nuclei { fill: #8CF2C7; fill-opacity: .4; }
+
 /* Reelo: a cinema ticket booth in the app's colours (cream, brown, red, mustard) */
 .door--booth, .door--booth:focus-visible { border-radius: 8px; }
 .door--booth .door__frame {
@@ -1227,6 +1274,14 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .leader::after { width: 60cqmin; opacity: .6; }
 .leader__hand { position: absolute; left: 50%; top: 50%; width: 2px; height: 38cqmin; margin-left: -1px; transform-origin: 50% 0; background: #F2B544; }
 .leader__num { position: relative; font-family: "Jersey 15", var(--font-mono); font-size: 46cqmin; line-height: 1; color: #F5EBDD; }
+/* Lysogenic: the scan ring, the lytic burst and the copies */
+.fx-scan { position: absolute; z-index: 4; pointer-events: none; }
+.fx-scan svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fx-scan circle { fill: none; stroke: #8CF2C7; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fx-pop { position: absolute; z-index: 4; border: 2px solid #8CF2C7; border-radius: 50%; opacity: 0; pointer-events: none; }
+.fx-copy { position: absolute; z-index: 5; opacity: 0; pointer-events: none; }
+.fx-copy svg { display: block; width: 100%; height: 100%; }
+.fx-flash--mint { background: #B2F8DA; }
 .door.is-open .door__inside { filter: brightness(1.05) saturate(1); }
 
 .caption { position: relative; z-index: 3; height: var(--floor); padding-top: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; }
@@ -1358,6 +1413,8 @@ html.room-open { overflow: hidden; }
 .room[data-theme="xentinel"] .room__say { right: 46px; bottom: 96px; }
 .room__mascot .mascot--reelo { --s: 3; right: 7%; bottom: -22px; }
 .room[data-theme="reelo"] .room__say { right: 7%; bottom: 48px; }
+.room__mascot .mascot--germ { width: 120px; height: 120px; left: -44px; bottom: -44px; }
+.room[data-theme="lyso"] .room__say { left: 92px; bottom: 58px; }
 @media (max-width: 860px) {
   .room__shot { margin-top: 2.25rem; }
   .room__say { max-width: 70%; padding: .55rem .7rem; font-size: .8rem; }
@@ -1367,6 +1424,9 @@ html.room-open { overflow: hidden; }
   .room[data-theme="zero"] .room__say { right: 66px; }
   .room[data-theme="sketchy"] .room__say { right: 40px; }
   .room[data-theme="xentinel"] .room__say { right: 34px; bottom: 74px; }
+  .room__mascot .mascot--germ { width: 80px; height: 80px; left: -8px; bottom: -14px; }
+  .room__mascot .mascot--germ .germ { width: 58px; height: 58px; margin: -29px 0 0 -29px; }
+  .room[data-theme="lyso"] .room__say { left: 76px; bottom: 56px; }
 }
 
 /* Mewing Academy: blue synthwave night over a blue-and-cyan grid, pixel type, a yellow PRESS START button */
@@ -1553,6 +1613,32 @@ html.room-open { overflow: hidden; }
 .room[data-theme="reelo"] .btn--ghost { border: 2px solid #2B2118; color: #2B2118; }
 .room[data-theme="reelo"] .btn--ghost:hover { color: #E0503A; border-color: #E0503A; }
 @media (max-width: 700px) { .room[data-theme="reelo"] { background-size: 8px 100%, 8px 100%, 18px 100%, 18px 100%, auto; background-position: left 5px top 0, right 5px top 0, left, right, 0 0; } .room[data-theme="reelo"] .room__inner { width: min(100% - 3.5rem, var(--container)); } }
+
+/* Lysogenic: looking down the microscope into the bloodstream: plasma plum, cream ink, the infected-cell mint, Fraunces and Atkinson */
+.room[data-theme="lyso"] {
+  --bg: #1A0A14; --surface: #22101B; --text: #F3EBDD; --muted: rgba(243, 235, 221, .74); --border: rgba(243, 235, 221, .14); --border-strong: rgba(243, 235, 221, .3);
+  --accent: #8CF2C7; --on-accent: #0F3B2B; --focus: #8CF2C7;
+  --font-display: "Fraunces", Georgia, serif; --font-body: "Atkinson Hyperlegible Next", system-ui, sans-serif; --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --say-bg: #F3EBDD; --say-fg: #1A0A14; --say-r: 14px; --say-shadow: 0 4px 0 #12060D, 0 14px 28px rgba(0, 0, 0, .45);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='720'%3E%3Cdefs%3E%3CradialGradient id='r'%3E%3Cstop offset='.1' stop-color='%23782E30' stop-opacity='.5'/%3E%3Cstop offset='.6' stop-color='%2396263A' stop-opacity='.8'/%3E%3Cstop offset='.88' stop-color='%23B03446'/%3E%3Cstop offset='1' stop-color='%23B03446' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='90' cy='120' rx='22' ry='14' transform='rotate(-20 90 120)' fill='url(%23r)' opacity='0.5'/%3E%3Cellipse cx='520' cy='80' rx='16' ry='11' transform='rotate(30 520 80)' fill='url(%23r)' opacity='0.35'/%3E%3Cellipse cx='330' cy='300' rx='26' ry='17' transform='rotate(10 330 300)' fill='url(%23r)' opacity='0.45'/%3E%3Cellipse cx='640' cy='420' rx='18' ry='12' transform='rotate(-40 640 420)' fill='url(%23r)' opacity='0.4'/%3E%3Cellipse cx='150' cy='520' rx='24' ry='15' transform='rotate(60 150 520)' fill='url(%23r)' opacity='0.4'/%3E%3Cellipse cx='420' cy='620' rx='15' ry='10' transform='rotate(0 420 620)' fill='url(%23r)' opacity='0.3'/%3E%3Cellipse cx='40' cy='330' rx='12' ry='8' transform='rotate(20 40 330)' fill='url(%23r)' opacity='0.3'/%3E%3Cellipse cx='600' cy='660' rx='20' ry='13' transform='rotate(15 600 660)' fill='url(%23r)' opacity='0.35'/%3E%3Cg fill='%23F3EBDD' fill-opacity='.035' stroke='%23F3EBDD' stroke-opacity='.14' stroke-width='1.2'%3E%3Cpath d='M282 140 280 148 276 155 271 161 265 165 257 168 250 169 242 169 234 168 227 163 223 155 223 147 222 140 222 133 224 125 228 118 235 113 242 110 250 109 258 111 264 116 269 121 275 125 281 132Z'/%3E%3Cpath d='M596 250 595 259 591 268 584 274 577 279 569 284 560 288 550 288 541 282 536 274 531 267 526 259 524 250 525 241 528 232 533 223 541 217 551 215 560 216 568 218 577 220 587 223 593 231 596 240Z'/%3E%3Cpath d='M106 410 104 416 101 422 98 428 94 434 87 437 80 437 74 434 68 431 62 428 58 423 55 417 54 410 53 403 56 396 62 392 68 389 74 387 80 385 87 384 94 386 99 391 103 397 105 403Z'/%3E%3Cpath d='M484 480 484 489 479 497 472 502 466 507 458 510 450 511 442 510 434 508 426 504 420 497 418 489 420 480 422 472 423 465 427 457 434 451 442 448 450 447 459 448 466 452 471 459 475 465 480 472Z'/%3E%3Cpath d='M324 650 323 656 320 661 316 666 312 670 307 675 300 676 294 674 289 670 284 666 280 662 277 656 276 650 277 644 278 637 282 632 288 629 294 628 300 628 306 628 313 628 318 632 321 638 323 644Z'/%3E%3C/g%3E%3Cg fill='%23F3EBDD' fill-opacity='.06'%3E%3Cellipse cx='252' cy='139' rx='10' ry='9'/%3E%3Cellipse cx='562' cy='249' rx='12' ry='11'/%3E%3Cellipse cx='82' cy='409' rx='9' ry='8'/%3E%3Cellipse cx='452' cy='479' rx='11' ry='10'/%3E%3Cellipse cx='302' cy='649' rx='8' ry='7'/%3E%3C/g%3E%3Cg fill='%23F3EBDD' opacity='.16'%3E%3Ccircle cx='241' cy='310' r='0.8'/%3E%3Ccircle cx='405' cy='490' r='0.8'/%3E%3Ccircle cx='92' cy='68' r='0.8'/%3E%3Ccircle cx='411' cy='562' r='1'/%3E%3Ccircle cx='60' cy='227' r='1.4'/%3E%3Ccircle cx='549' cy='368' r='1'/%3E%3Ccircle cx='176' cy='108' r='1'/%3E%3Ccircle cx='219' cy='26' r='1.4'/%3E%3Ccircle cx='266' cy='278' r='0.8'/%3E%3Ccircle cx='168' cy='317' r='1'/%3E%3Ccircle cx='642' cy='381' r='0.8'/%3E%3Ccircle cx='620' cy='345' r='1.4'/%3E%3Ccircle cx='397' cy='518' r='0.8'/%3E%3Ccircle cx='182' cy='253' r='1'/%3E%3Ccircle cx='286' cy='91' r='1.4'/%3E%3Ccircle cx='307' cy='7' r='1'/%3E%3Ccircle cx='586' cy='319' r='1.4'/%3E%3Ccircle cx='199' cy='423' r='1'/%3E%3Ccircle cx='613' cy='295' r='1'/%3E%3Ccircle cx='462' cy='165' r='0.8'/%3E%3Ccircle cx='312' cy='265' r='0.8'/%3E%3Ccircle cx='83' cy='47' r='1'/%3E%3Ccircle cx='641' cy='287' r='1.4'/%3E%3Ccircle cx='547' cy='663' r='1'/%3E%3Ccircle cx='717' cy='351' r='0.8'/%3E%3Ccircle cx='689' cy='200' r='0.8'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 720px 720px,
+    radial-gradient(ellipse 80% 70% at 40% 35%, #2E1524, #1A0A14 60%, #12060D);
+}
+.room[data-theme="lyso"] .room__back,
+.room[data-theme="lyso"] .room__kind,
+.room[data-theme="lyso"] .eyebrow { letter-spacing: 0; text-transform: none; font-size: .85rem; }
+.room[data-theme="lyso"] .room__back { border-radius: 10px; color: rgba(243, 235, 221, .74); }
+.room[data-theme="lyso"] .room__back:hover { color: #F3EBDD; border-color: #8CF2C7; }
+.room[data-theme="lyso"] .room__title { font-weight: 650; font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1; letter-spacing: -.03em; text-shadow: 1px 2px 0 #6A2E48, 2px 4px 0 #4E2036, 3px 6px 0 #34121F; }
+.room[data-theme="lyso"] .browser { border-color: rgba(243, 235, 221, .16); border-radius: 14px; background: #22101B; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8); }
+.room[data-theme="lyso"] .browser__url { background: #12060D; }
+.room[data-theme="lyso"] .room__points li::before { width: 9px; height: 8px; top: .5em; background: #8CF2C7; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); transform: none; }
+.room[data-theme="lyso"] .chips li { border-radius: 8px; border-color: rgba(243, 235, 221, .16); background: rgba(243, 235, 221, .05); color: #F3EBDD; }
+.room[data-theme="lyso"] .btn { border-radius: 10px; font-weight: 700; }
+.room[data-theme="lyso"] .btn--solid { background: linear-gradient(180deg, #B9F9DE, #8CF2C7 55%, #7FE8BC); color: #0F3B2B; box-shadow: 0 4px 0 #2F9C74, inset 0 1px 0 rgba(255, 255, 255, .7); }
+.room[data-theme="lyso"] .btn--solid:hover { color: #0F3B2B; }
+.room[data-theme="lyso"] .btn--ghost { border: 1px solid rgba(243, 235, 221, .14); background: linear-gradient(180deg, #48233A, #36182B); color: #F3EBDD; box-shadow: 0 4px 0 #12060D, inset 0 1px 0 rgba(255, 255, 255, .12); }
+.room[data-theme="lyso"] .btn--ghost:hover { color: #8CF2C7; }
 
 
 /* ---------- Link to the 3D gallery of every project ---------- */

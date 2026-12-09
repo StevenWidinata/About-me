@@ -157,6 +157,18 @@ const ID = {
   'Counts new reels, not swipes, so scrolling back never counts twice': 'Menghitung reels baru, bukan geseran, jadi scroll balik tidak pernah terhitung dua kali',
   'Four pixel mascots, one for each app, with five moods': 'Empat maskot pixel, satu untuk tiap aplikasi, dengan lima suasana hati',
   'No internet permission: your data never leaves the phone': 'Tanpa izin internet: datamu tidak pernah keluar dari HP',
+  // Lysogenic
+  'Open the door to Lysogenic': 'Buka pintu ke Lysogenic',
+  'Game · Being built': 'Game · Sedang dibuat',
+  'The Lysogenic germ. Say hi and open the door': 'Kuman Lysogenic. Sapa dan buka pintunya',
+  "Shh. The body hasn't noticed me yet.": 'Sst. Tubuhnya belum sadar aku di sini.',
+  'See the game': 'Lihat game-nya',
+  "A 3D exploration adventure where you play a germ inside a living body. Slip into cells, hide in them or burst them open, and spread from organ to organ before the body learns your shape. It's still being built, browser first.":
+    'Petualangan eksplorasi 3D di mana kamu bermain sebagai kuman di dalam tubuh yang hidup. Menyusup ke sel, bersembunyi di dalamnya atau memecahkannya, lalu menyebar dari organ ke organ sebelum tubuh mengenali bentukmu. Masih dibuat, versi browser lebih dulu.',
+  'Hide in a cell to spread quietly, or burst it into a swarm of copies': 'Bersembunyi di sel untuk menyebar diam-diam, atau pecahkan sel jadi segerombolan salinan',
+  'The lungs breathe and the heart beats, and every level moves with them': 'Paru-paru bernapas dan jantung berdetak, dan setiap level ikut bergerak bersamanya',
+  'Antibodies learn your spike, so you mutate to lose them': 'Antibodi mempelajari duri kamu, jadi kamu bermutasi untuk lolos dari mereka',
+  'The bloodstream and the lungs are built so far': 'Sejauh ini aliran darah dan paru-paru sudah dibuat',
 
   'Swipe': 'Geser',
   'More work': 'Karya lainnya',
