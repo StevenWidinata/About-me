@@ -1314,6 +1314,203 @@ $$('.hall .slot').forEach((slot) => {
   }, { passive: true });
 })();
 
+/* ---------- Competition badges: lanyards you can swing, fling and turn over ----------
+   Each badge is a pendulum hanging from its hook. Drag to swing it, fling it hard
+   and it loops right round and knocks its neighbours; click to turn it over.
+   The loop only runs while something moves. */
+(() => {
+  const list = $('.lanyards');
+  if (!list) return;
+  const K = 16;                                     // gravity over length (rad/s²)
+  const damp = (w) => (Math.abs(w) > 5 ? .6 : 1.8);  // light while it spins, firm once it only swings
+  const MAX_W = 28;                                 // fastest fling (rad/s)
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const stacked = matchMedia('(max-width: 840px)');
+
+  const S = $$('.lanyard', list).map((el) => ({
+    el, swing: $('.lanyard__swing', el), badge: $('.badge', el),
+    th: 0, w: 0, y: 0, vy: 0, drag: null, hitAt: 0,
+  }));
+  const paint = (s) => { s.swing.style.transform = `translateY(${s.y.toFixed(1)}px) rotate(${s.th.toFixed(4)}rad)`; };
+
+  // how far a badge can swing before it touches the next one (row layout only)
+  let reach = 1;
+  const measure = () => {
+    if (stacked.matches || S.length < 2) { reach = Infinity; return; }
+    const a = S[0].el.getBoundingClientRect(), b = S[1].el.getBoundingClientRect();
+    const gap = (b.left + b.width / 2) - (a.left + a.width / 2) - S[0].badge.offsetWidth;
+    reach = Math.asin(Math.min(1, Math.max(.05, (gap + 6) / (S[0].badge.offsetTop + S[0].badge.offsetHeight * .85))));
+  };
+
+  const bump = (s, i, now) => {
+    if (!isFinite(reach) || now - s.hitAt < 220) return;
+    const dir = s.th < -reach && s.w < 0 ? 1 : s.th > reach && s.w > 0 ? -1 : 0; // bottom swings right → right neighbour
+    const n = S[i + dir];
+    if (!dir || !n) return;
+    n.w += s.w * (Math.abs(s.w) > 9 ? .35 : .6);
+    if (!s.drag) s.w *= Math.abs(s.w) > 9 ? .85 : -.3; // a hard toss rides over its neighbour, a soft swing bounces off
+    s.hitAt = n.hitAt = now;
+  };
+
+  let raf = 0, last = 0;
+  const tick = (now) => {
+    const dt = Math.min(.033, (now - last) / 1000 || .016);
+    last = now;
+    let moving = false;
+    S.forEach((s, i) => {
+      if (s.drag) { moving = true; bump(s, i, now); return; }
+      if (s.y || s.vy) { // dropping in on the strap
+        s.vy += (-s.y * 120 - s.vy * 13) * dt;
+        s.y += s.vy * dt;
+        if (Math.abs(s.y) < .3 && Math.abs(s.vy) < 4) { s.y = 0; s.vy = 0; } else moving = true;
+      }
+      s.w = Math.max(-MAX_W, Math.min(MAX_W, s.w + (-K * Math.sin(s.th) - damp(s.w) * s.w) * dt));
+      s.th = wrap(s.th + s.w * dt);
+      if (Math.abs(s.w) > .003 || Math.abs(s.th) > .003) moving = true; else { s.w = 0; s.th = 0; }
+      bump(s, i, now);
+      paint(s);
+    });
+    raf = moving ? requestAnimationFrame(tick) : 0;
+  };
+  const wake = () => { if (!raf && !reduceMotion) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const push = (s, w) => { if (reduceMotion) return; s.w += w; wake(); };
+
+  // turning a badge over
+  const flip = (s, on, byKey) => {
+    on = on ?? !s.badge.classList.contains('is-flipped');
+    s.badge.classList.toggle('is-flipped', on);
+    const [front, back] = $$('.badge__face', s.badge);
+    front.inert = on;
+    back.inert = !on;
+    if (byKey) (on ? $('.badge__turn', back) : front).focus({ preventScroll: true });
+    push(s, on ? -1.4 : 1.4);
+  };
+
+  S.forEach((s, i) => {
+    const front = $('.badge__front', s.badge);
+    const angleAt = (e) => {
+      const r = s.el.getBoundingClientRect();
+      return Math.atan2(-(e.clientX - (r.left + r.width / 2)), e.clientY - r.top);
+    };
+
+    s.badge.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('.no-drag, input, a, textarea')) return;
+      measure();
+      s.drag = { id: e.pointerId, a0: angleAt(e), th0: s.th, x: e.clientX, y: e.clientY, moved: false, hist: [[e.timeStamp, s.th]] };
+      s.badge.setPointerCapture(e.pointerId);
+      S.forEach((o) => o.el.classList.toggle('is-front', o === s));
+    });
+    s.badge.addEventListener('pointermove', (e) => {
+      const d = s.drag;
+      if (!d || d.id !== e.pointerId) return;
+      if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+      if (!d.moved) { d.moved = true; s.el.classList.add('is-dragging'); s.y = 0; s.vy = 0; }
+      s.th = d.th0 + wrap(angleAt(e) - d.a0);
+      d.hist.push([e.timeStamp, s.th]);
+      while (d.hist.length > 2 && e.timeStamp - d.hist[0][0] > 90) d.hist.shift();
+      const [t0, a0] = d.hist[0];
+      s.w = e.timeStamp > t0 ? wrap(s.th - a0) / ((e.timeStamp - t0) / 1000) : 0;
+      paint(s);
+      wake();
+    });
+    const release = (e) => {
+      const d = s.drag;
+      if (!d || d.id !== e.pointerId) return;
+      s.drag = null;
+      s.el.classList.remove('is-dragging');
+      if (d.moved) {
+        if (reduceMotion) { s.th = 0; s.w = 0; paint(s); return; }
+        const held = e.timeStamp - d.hist[d.hist.length - 1][0] > 80; // stopped before letting go
+        s.w = held ? 0 : Math.abs(s.w) > 4 ? s.w * 1.5 : s.w;         // a flick throws a bit harder
+        s.w = Math.max(-MAX_W, Math.min(MAX_W, s.w));
+        wake();
+      } else if (e.type === 'pointerup') {
+        flip(s);
+      }
+    };
+    s.badge.addEventListener('pointerup', release);
+    s.badge.addEventListener('pointercancel', release);
+
+    // keyboard: Enter/Space turns it over (detail 0 = not a pointer click), arrows give it a push
+    front.addEventListener('click', (e) => { if (e.detail === 0) flip(s, true, true); });
+    front.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); measure(); push(s, e.key === 'ArrowLeft' ? 4 : -4); }
+    });
+    $$('.badge__turn', s.badge).forEach((b) => b.addEventListener('click', (e) => flip(s, false, e.detail === 0)));
+  });
+
+  // they drop in on their straps once, the first time you reach them
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    S.forEach((s) => s.el.classList.add('is-waiting'));
+    const io = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
+      measure();
+      S.forEach((s, i) => setTimeout(() => {
+        s.el.classList.remove('is-waiting');
+        s.y = -150; s.vy = 0; s.th = [.2, -.16, .24][i % 3];
+        wake();
+      }, i * 140));
+    }, { threshold: .35 });
+    io.observe(list);
+  }
+  stacked.addEventListener?.('change', measure);
+
+  /* --- toys on the backs --- */
+  const byId = (id) => S.find((s) => s.el.dataset.badge === id);
+
+  // DSCO: a made-up student's risk over the first 4 weeks
+  const RISK = [18, 34, 57, 72];
+  const range = $('#toy-week');
+  const renderWeek = () => {
+    const wk = +range.value, r = RISK[wk - 1];
+    const status = r < 30 ? 'on track' : r < 55 ? 'keep an eye on them' : 'reach out now';
+    const toy = range.closest('.toy');
+    toy.style.setProperty('--fill', r / 100);
+    toy.style.setProperty('--risk', r < 30 ? '#6FC48F' : r < 55 ? '#F2B35E' : '#E07A5F');
+    $('.toy__out', toy).textContent = `${t('Week')} ${wk} · ${t('risk')} ${r}% · ${t(status)}`;
+  };
+  range?.addEventListener('input', renderWeek);
+
+  // Rumpun Day: a tiny word-based sentiment guess (the real model was trained on reviews)
+  const POS = new Set('good great love loved tasty delicious fresh clean friendly recycle recycled recyclable reusable eco green sustainable organic local nice amazing best healthy enak bagus mantap ramah bersih segar suka lezat hijau organik lokal sehat'.split(' '));
+  const NEG = new Set('bad dirty plastic waste wasteful rude slow expensive cold stale worst awful terrible trash smelly mahal kotor lambat buruk jelek basi sampah kecewa plastik boros bau'.split(' '));
+  const NOT = new Set("not no never dont don't isnt isn't wasnt wasn't without tidak gak nggak ga bukan kurang tanpa".split(' '));
+  const review = $('#toy-review');
+  const renderReview = () => {
+    let score = 0, neg = 0;
+    (review.value.toLowerCase().match(/[a-z']+/g) || []).forEach((w) => {
+      if (NOT.has(w)) { neg = 2; return; }
+      const v = POS.has(w) ? 1 : NEG.has(w) ? -1 : 0;
+      if (v) { score += neg ? -v : v; neg = 0; } else if (neg) neg--;
+    });
+    const toy = review.closest('.toy');
+    toy.style.setProperty('--mood', .5 + Math.max(-2, Math.min(2, score)) * .25);
+    $('.toy__out', toy).textContent = t(score > 0 ? 'Positive' : score < 0 ? 'Negative' : 'Neutral');
+    review.placeholder = t('Fresh food, no plastic');
+  };
+  review?.addEventListener('input', renderReview);
+
+  // GBECC: stamp the proposal, and the thunk shakes the badge
+  const stampBtn = $('.toy__stamp');
+  stampBtn?.addEventListener('click', () => {
+    const s = byId('gbecc');
+    s.badge.classList.remove('is-stamped');
+    void s.badge.offsetWidth;
+    s.badge.style.setProperty('--tilt', `${(Math.random() * 14 - 10).toFixed(1)}deg`);
+    s.badge.classList.add('is-stamped');
+    stampBtn.textContent = t('Stamp again');
+    setTimeout(() => push(s, Math.random() < .5 ? 2.6 : -2.6), 180);
+  });
+
+  // keep the toys' own text in the chosen language
+  $('.lang-toggle')?.addEventListener('click', () => setTimeout(() => {
+    if (range) renderWeek();
+    if (review) renderReview();
+    if (stampBtn && byId('gbecc').badge.classList.contains('is-stamped')) stampBtn.textContent = t('Stamp again');
+  }));
+})();
+
 /* ---------- Easter egg: click the logo 5 times quickly for a meteor shower ---------- */
 (() => {
   const logo = $('.brand');
