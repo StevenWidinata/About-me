@@ -5,7 +5,7 @@
 
 const ID_META = {
   title: 'Steven Widinata | Curious Mind, Endless Possibilities',
-  description: 'Steven Widinata, mahasiswa Teknologi Informasi di BINUS University. Perjalanan, proyek, prestasi, dan langkah saya berikutnya.',
+  description: 'Steven Widinata, mahasiswa Ilmu Komputer di BINUS University. Perjalanan, proyek, prestasi, dan langkah saya berikutnya.',
 };
 
 const ID = {
@@ -48,8 +48,8 @@ const ID = {
   // about
   'Who I am': 'Tentang saya',
   'A curious mind that <em>likes to lead</em>': 'Pikiran penasaran yang <em>suka memimpin</em>',
-  [`I'm <strong>Steven Widinata</strong>, a <strong>Master of Information Technology (MIT)</strong> student at <strong>BINUS University</strong>. I keep asking "how does this work?" and then I go and build it.`]:
-    'Saya <strong>Steven Widinata</strong>, mahasiswa <strong>Master of Information Technology (MIT)</strong> di <strong>BINUS University</strong>. Saya selalu bertanya "bagaimana cara kerjanya?", lalu mencoba membangunnya sendiri.',
+  [`I'm <strong>Steven Widinata</strong>, a <strong>Computer Science</strong> student at <strong>BINUS University</strong>. I keep asking "how does this work?" and then I go and build it.`]:
+    'Saya <strong>Steven Widinata</strong>, mahasiswa <strong>Ilmu Komputer</strong> di <strong>BINUS University</strong>. Saya selalu bertanya "bagaimana cara kerjanya?", lalu mencoba membangunnya sendiri.',
   'At school I organised tournaments and led a volleyball committee. At university I learn competitive programming with <strong>Jollybee</strong>, build web apps with React and Node in <strong>Ureeka</strong>, guide new students as a <strong>Freshman Leader &amp; Partner</strong>, and mentor them academically at <strong>SASC</strong>.':
     'Di sekolah saya menyelenggarakan turnamen dan memimpin panitia voli. Di kampus saya belajar competitive programming di <strong>Jollybee</strong>, membangun aplikasi web dengan React dan Node di <strong>Ureeka</strong>, membimbing mahasiswa baru sebagai <strong>Freshman Leader &amp; Partner</strong>, dan menjadi mentor akademik di <strong>SASC</strong>.',
   "To me, every new skill is a star. Connect enough of them and you start to see the shape of what's possible.":
@@ -60,14 +60,15 @@ const ID = {
   'Campus': 'Kampus',
   'Based in': 'Domisili',
   'Languages': 'Bahasa',
-  'BINUS University · 2026 – now': 'BINUS University · 2026 – sekarang',
+  'Bachelor of Computer Science': 'Sarjana Ilmu Komputer',
+  'Computer Science · BINUS University': 'Ilmu Komputer · BINUS University',
   'Indonesian · English': 'Indonesia · Inggris',
   'Open to opportunities': 'Terbuka untuk peluang',
   'Strengths': 'Kekuatan',
   'Leadership': 'Kepemimpinan',
   'Public Speaking': 'Berbicara di Depan Umum',
   'Led the volleyball committee and its budget': 'Memimpin panitia voli beserta anggarannya',
-  'Runs campus orientation as a Freshman Leader': 'Membawakan orientasi kampus sebagai Freshman Leader',
+  'Guided 50+ freshmen through orientation': 'Mendampingi 50+ mahasiswa baru selama orientasi',
   'Trains with competitive programming at Jollybee': 'Berlatih competitive programming di Jollybee',
   'Ran a fair tournament for 9 schools': 'Menjalankan turnamen yang adil untuk 9 sekolah',
   'Problem Solving': 'Pemecahan Masalah',
@@ -85,18 +86,26 @@ const ID = {
   'Best graduate of my year, and a grade 8 math competition semifinalist.': 'Lulusan terbaik angkatan saya, dan semifinalis kompetisi matematika kelas 8.',
   'Ran a table tennis tournament for 9 schools, led the volleyball committee and its budget, and took 2nd place at the BHK Cup.':
     'Menjalankan turnamen tenis meja untuk 9 sekolah, memimpin panitia voli beserta anggarannya, dan meraih juara 2 di BHK Cup.',
-  '2026 – now': '2026 – sekarang',
+  '2025 – now': '2025 – sekarang',
+  'BINUS University · Computer Science': 'BINUS University · Ilmu Komputer',
+  'Sep 2025 – now': 'Sep 2025 – sekarang',
+  'HIMTI Member': 'Anggota HIMTI',
+  'Member of HIMTI, the BINUS computer science student association. Workshops, tech seminars, sharing sessions and group study with other IT students.':
+    'Anggota HIMTI, himpunan mahasiswa Teknik Informatika BINUS. Workshop, seminar teknologi, sesi berbagi, dan belajar kelompok bersama mahasiswa IT lainnya.',
   'Sharpened my logic and problem solving through competitive programming, and built strong foundations in programming and algorithms.':
     'Mengasah logika dan pemecahan masalah melalui competitive programming, serta menguasai dasar pemrograman dan algoritma.',
   'May 2026 – now': 'Mei 2026 – sekarang',
   'Designing and building web apps with React and Node, and working in teams on case studies and structured software research projects.':
     'Merancang dan mengembangkan aplikasi web dengan React dan Node, serta bekerja dalam tim untuk menyelesaikan studi kasus dan proyek riset perangkat lunak yang terstruktur.',
-  "Delivering campus orientation, managing group dynamics and keeping every activity on time. I handle technical issues, absences and new students' adjustment quickly and calmly.":
-    'Menyampaikan materi orientasi kampus, mengelola dinamika kelompok, dan memastikan seluruh kegiatan berjalan tepat waktu. Saya menangani kendala teknis, ketidakhadiran, hingga adaptasi mahasiswa baru dengan cepat dan tenang.',
-  'Aug – Dec 2026': 'Agu – Des 2026',
-  'Scholarship Mentor · SASC': 'Mentor Beasiswa · SASC',
-  'Academic and personal mentor for new students for a full semester. I prepare learning material and practice questions, and host weekly interactive discussions.':
-    'Mentor akademik dan personal bagi mahasiswa baru selama satu semester. Saya menyusun materi pembelajaran dan latihan soal, serta mengadakan sesi diskusi interaktif setiap minggu.',
+  'Aug – Sep 2026': 'Agu – Sep 2026',
+  'Sep 2026 – now': 'Sep 2026 – sekarang',
+  'Guided 50+ first-year students through orientation and the First Year Program: campus rules, culture and academic life. I ran ice-breakers and workshops, kept every activity on time, and handled technical issues and absences calmly.':
+    'Mendampingi 50+ mahasiswa baru selama orientasi dan First Year Program: aturan kampus, budaya, dan kehidupan akademik. Saya membawakan ice-breaking dan workshop, menjaga setiap kegiatan tepat waktu, serta menangani kendala teknis dan ketidakhadiran dengan tenang.',
+  'Staying with new students after orientation. I hold check-ins online and on campus, help with course registration and campus life, and connect freshmen with the right faculty and departments.':
+    'Tetap mendampingi mahasiswa baru setelah orientasi. Saya mengadakan check-in daring dan di kampus, membantu pendaftaran mata kuliah dan kehidupan kampus, serta menghubungkan mahasiswa baru dengan fakultas dan jurusan yang tepat.',
+  'SASC Student Mentor': 'Mentor Mahasiswa SASC',
+  'Academic mentor at the Student Advisory & Support Center. I prepare material and practice questions, run one-on-one and group sessions on problem solving, and help students set goals and manage their time.':
+    'Mentor akademik di Student Advisory & Support Center. Saya menyiapkan materi dan latihan soal, mengadakan sesi pribadi maupun kelompok tentang pemecahan masalah, dan membantu mahasiswa menetapkan tujuan serta mengatur waktu.',
   '<strong>Team project:</strong> <a href="https://acel-academy.vercel.app" target="_blank" rel="noopener">Acel Academy</a>, a learning platform with an AI tutor. I built the login page, module pages, routing and the Ask AI module.':
     '<strong>Proyek tim:</strong> <a href="https://acel-academy.vercel.app" target="_blank" rel="noopener">Acel Academy</a>, platform belajar dengan tutor AI. Saya membuat halaman login, halaman modul, routing, dan modul Ask AI.',
   'Teamwork': 'Kerja tim',
