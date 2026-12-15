@@ -1328,10 +1328,16 @@ $$('.hall .slot').forEach((slot) => {
   const stacked = matchMedia('(max-width: 840px)');
 
   const S = $$('.lanyard', list).map((el) => ({
-    el, swing: $('.lanyard__swing', el), badge: $('.badge', el),
-    th: 0, w: 0, y: 0, vy: 0, drag: null, hitAt: 0,
+    el, swing: $('.lanyard__swing', el), badge: $('.badge', el), shadow: $('.lanyard__shadow', el),
+    th: 0, w: 0, y: 0, vy: 0, drag: null, hitAt: 0, onFront: null,
   }));
-  const paint = (s) => { s.swing.style.transform = `translateY(${s.y.toFixed(1)}px) rotate(${s.th.toFixed(4)}rad)`; };
+  // the badge, its shadow on the wall (lit from the upper left), and the sleeve's shine, which slides with the angle
+  const paint = (s) => {
+    const y = s.y.toFixed(1), a = s.th.toFixed(4);
+    s.swing.style.transform = `translateY(${y}px) rotate(${a}rad)`;
+    if (s.shadow) s.shadow.style.transform = `translate(10px, ${(s.y + 14).toFixed(1)}px) rotate(${a}rad)`;
+    s.badge.style.setProperty('--sh', Math.sin(s.th).toFixed(3));
+  };
 
   // how far a badge can swing before it touches the next one (row layout only)
   let reach = 1;
@@ -1384,6 +1390,7 @@ $$('.hall .slot').forEach((slot) => {
     back.inert = !on;
     if (byKey) (on ? $('.badge__turn', back) : front).focus({ preventScroll: true });
     push(s, on ? -1.4 : 1.4);
+    if (!on) s.onFront?.();
   };
 
   S.forEach((s, i) => {
@@ -1450,6 +1457,7 @@ $$('.hall .slot').forEach((slot) => {
         s.el.classList.remove('is-waiting');
         s.y = -150; s.vy = 0; s.th = [.2, -.16, .24][i % 3];
         wake();
+        if (s.el.dataset.badge === 'stack') setTimeout(() => aimBeam(true), 700);
       }, i * 140));
     }, { threshold: .35 });
     io.observe(list);
@@ -1498,6 +1506,8 @@ $$('.hall .slot').forEach((slot) => {
     s.badge.classList.remove('is-stamped');
     void s.badge.offsetWidth;
     s.badge.style.setProperty('--tilt', `${(Math.random() * 14 - 10).toFixed(1)}deg`);
+    const stamp = $('.stamp', s.badge), pad = stamp.parentElement;
+    s.badge.style.setProperty('--bleed-y', `${pad.offsetTop + stamp.offsetTop + stamp.offsetHeight / 2}px`);
     s.badge.classList.add('is-stamped');
     stampBtn.textContent = t('Stamp again');
     setTimeout(() => push(s, Math.random() < .5 ? 2.6 : -2.6), 180);
@@ -1506,10 +1516,39 @@ $$('.hall .slot').forEach((slot) => {
   // STACK: Mercusoar's loop. A PC sends a Flare, and the assistant helps the oldest one first
   const seatGrids = $$('.stack__seats');
   seatGrids.forEach((g) => { g.innerHTML = '<i></i>'.repeat(40); });
-  $$('i', seatGrids[0])[13]?.classList.add('is-lit'); // the front shows PC 14 asking
   const flareBtn = $('.toy__flare'), helpBtn = $('.toy__help');
+  const frontSeats = seatGrids[0] ? $$('i', seatGrids[0]) : [];
   const toySeats = seatGrids[1] ? $$('i', seatGrids[1]) : [];
   const queue = [];
+  const chart = $('.stack__chart'), beam = $('.stack__beam');
+  // the front shows the queue (PC 14 asking when it's empty); the beam lands on the oldest Flare.
+  // Offsets, not bounding boxes, so a swinging badge doesn't skew the maths.
+  const aimAt = (i) => {
+    const seat = frontSeats[i];
+    const lx = chart.offsetWidth - 15, ly = 13;
+    const dx = seat.offsetLeft + seat.offsetWidth / 2 - lx, dy = seat.offsetTop + seat.offsetHeight / 2 - ly;
+    let ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (ang < 0) ang += 360; // keep left-pointing angles continuous (no jump across 180)
+    chart.style.setProperty('--lx', `${lx}px`);
+    chart.style.setProperty('--ly', `${ly}px`);
+    chart.style.setProperty('--ang', `${ang.toFixed(1)}deg`);
+    chart.style.setProperty('--len', `${(Math.hypot(dx, dy) + 8).toFixed(1)}px`);
+  };
+  function aimBeam(sweep) {
+    if (!chart || !frontSeats.length) return;
+    const lit = queue.length ? queue : [13];
+    frontSeats.forEach((el, i) => el.classList.toggle('is-lit', lit.includes(i)));
+    if (sweep && !reduceMotion) {
+      beam.style.transition = 'none';
+      aimAt(0); // start from the far corner of the lab, then sweep across to the Flare
+      void beam.offsetWidth;
+      beam.style.transition = '';
+    }
+    aimAt(lit[0]);
+  }
+  aimBeam(false);
+  const stackBadge = byId('stack');
+  if (stackBadge) stackBadge.onFront = () => setTimeout(() => aimBeam(true), 350);
   const renderFlares = () => {
     toySeats.forEach((el, i) => {
       el.classList.toggle('is-lit', queue.includes(i));

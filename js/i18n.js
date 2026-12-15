@@ -120,6 +120,7 @@ const ID = {
   '6th in the semifinal': 'Peringkat 6 di semifinal',
   'Built Mercusoar': 'Membuat Mercusoar',
   'Team Jonathan Furry': 'Tim Jonathan Furry',
+  'Classes': 'Kelas',
   'Team leader': 'Ketua tim',
   'Dec 2026 · GDGoC ITB': 'Des 2026 · GDGoC ITB',
   'Mercusoar, a private help button for lab PCs. I led the team, built the hub and its security, and made the website.':
