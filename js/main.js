@@ -1346,7 +1346,7 @@ $$('.hall .slot').forEach((slot) => {
     if (!isFinite(reach) || now - s.hitAt < 220) return;
     const dir = s.th < -reach && s.w < 0 ? 1 : s.th > reach && s.w > 0 ? -1 : 0; // bottom swings right → right neighbour
     const n = S[i + dir];
-    if (!dir || !n) return;
+    if (!dir || !n || n.el.offsetTop !== s.el.offsetTop) return; // only a neighbour on the same rail
     n.w += s.w * (Math.abs(s.w) > 9 ? .35 : .6);
     if (!s.drag) s.w *= Math.abs(s.w) > 9 ? .85 : -.3; // a hard toss rides over its neighbour, a soft swing bounces off
     s.hitAt = n.hitAt = now;
@@ -1503,10 +1503,41 @@ $$('.hall .slot').forEach((slot) => {
     setTimeout(() => push(s, Math.random() < .5 ? 2.6 : -2.6), 180);
   });
 
+  // STACK: Mercusoar's loop. A PC sends a Flare, and the assistant helps the oldest one first
+  const seatGrids = $$('.stack__seats');
+  seatGrids.forEach((g) => { g.innerHTML = '<i></i>'.repeat(40); });
+  $$('i', seatGrids[0])[13]?.classList.add('is-lit'); // the front shows PC 14 asking
+  const flareBtn = $('.toy__flare'), helpBtn = $('.toy__help');
+  const toySeats = seatGrids[1] ? $$('i', seatGrids[1]) : [];
+  const queue = [];
+  const renderFlares = () => {
+    toySeats.forEach((el, i) => {
+      el.classList.toggle('is-lit', queue.includes(i));
+      el.classList.toggle('is-next', queue[0] === i);
+    });
+    helpBtn.disabled = !queue.length;
+    flareBtn.disabled = queue.length === toySeats.length;
+    $('.toy__out', flareBtn.closest('.toy')).textContent = queue.length
+      ? `PC ${queue[0] + 1} ${t('is next')} · ${queue.length} ${t(queue.length === 1 ? 'Flare' : 'Flares')}`
+      : t('No Flares yet');
+  };
+  flareBtn?.addEventListener('click', () => {
+    const free = toySeats.map((_, i) => i).filter((i) => !queue.includes(i));
+    if (!free.length) return;
+    queue.push(free[Math.floor(Math.random() * free.length)]);
+    renderFlares();
+  });
+  helpBtn?.addEventListener('click', () => {
+    queue.shift();
+    renderFlares();
+    push(byId('stack'), Math.random() < .5 ? 1.2 : -1.2);
+  });
+
   // keep the toys' own text in the chosen language
   $('.lang-toggle')?.addEventListener('click', () => setTimeout(() => {
     if (range) renderWeek();
     if (review) renderReview();
+    if (flareBtn) renderFlares();
     if (stampBtn && byId('gbecc').badge.classList.contains('is-stamped')) stampBtn.textContent = t('Stamp again');
   }));
 })();
