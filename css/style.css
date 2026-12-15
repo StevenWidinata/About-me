@@ -1823,7 +1823,7 @@ html.room-open { overflow: hidden; }
   to   { transform: rotate(-145deg) translateX(-130vh); opacity: 0; }
 }
 
-/* ---------- Competition badges: three lanyards hanging in the journey ----------
+/* ---------- Competition badges: four lanyards hanging in the journey ----------
    Each badge is dressed as its competition. The swing (rotate around the hook)
    is driven by JS; the flip is CSS. */
 .timeline__item:hover .awards { transform: none; }
@@ -2078,6 +2078,62 @@ html.room-open { overflow: hidden; }
 }
 .toy__stamp:hover { background: #DDBB72; }
 .toy__stamp:active { transform: scale(.96); }
+
+/* STACK 2026: Mercusoar's night sea, a lab of 40 seats and one amber Flare */
+.badge--stack .badge__face { background: #0A1A2B; color: #E4ECF2; }
+.stack__event { font-family: var(--font-mono); font-size: .66rem; color: #F5B041; }
+.stack__name { font-size: .72rem; opacity: .8; }
+.stack__rank { margin-top: 10px; font-family: var(--font-display); font-size: 2.5rem; line-height: 1; }
+.stack__semi { font-size: .76rem; opacity: .85; }
+.stack__seats {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  width: 124px;
+  margin-top: 14px;
+}
+.stack__seats i {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: rgba(228, 236, 242, .14);
+  transition: background-color .3s, transform .3s var(--ease);
+}
+.stack__seats i.is-lit { background: #F5B041; transform: scale(1.15); }
+.stack__seats i.is-next { box-shadow: 0 0 0 1.5px #0A1A2B, 0 0 0 3px #F5B041; }
+.stack__seats--toy { margin-top: 0; }
+.stack__team { margin-top: 10px; font-size: .72rem; opacity: .85; }
+.toy__btns { display: flex; gap: 6px; }
+.toy__flare, .toy__help {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: .72rem;
+  font-weight: 600;
+  transition: transform .12s, background-color .2s, opacity .2s;
+}
+.toy__flare { border: 0; background: #F5B041; color: #0A1A2B; }
+.toy__flare:hover { background: #F8C46A; }
+.toy__help { border: 1px solid rgba(228, 236, 242, .35); background: transparent; color: inherit; }
+.toy__help:hover:not(:disabled) { background: rgba(228, 236, 242, .1); }
+.toy__help:disabled { opacity: .4; cursor: default; }
+.toy__flare:active, .toy__help:active:not(:disabled) { transform: scale(.96); }
+
+/* four badges: two rows of two, each row on its own rail */
+@media (min-width: 841px) {
+  .awards .lanyards {
+    --pitch: calc(var(--strap) + var(--bh) + 1.5rem);
+    grid-template-columns: repeat(2, var(--bw));
+    justify-content: space-evenly;
+  }
+  .awards .lanyards::after {
+    content: "";
+    position: absolute;
+    top: var(--pitch); left: -.25rem; right: -.25rem;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(#5A4636, #3A2D23);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset;
+  }
+}
 
 /* narrow cards: hang them one under another */
 @media (max-width: 840px) {

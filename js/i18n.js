@@ -111,10 +111,26 @@ const ID = {
   'Teamwork': 'Kerja tim',
   // competition badges
   'Competitions': 'Kompetisi',
-  'Sep – Nov 2026': 'Sep – Nov 2026',
+  'Sep – Dec 2026': 'Sep – Des 2026',
   'Competition badges': 'Badge kompetisi',
-  'Three competitions this autumn. Drag a badge to swing it, fling it hard to spin it, and click one to turn it over.':
-    'Tiga kompetisi di semester ini. Tarik badge untuk mengayunkannya, lempar dengan keras untuk memutarnya, dan klik untuk membaliknya.',
+  'Four competitions this autumn. Drag a badge to swing it, fling it hard to spin it, and click one to turn it over.':
+    'Empat kompetisi di semester ini. Tarik badge untuk mengayunkannya, lempar dengan keras untuk memutarnya, dan klik untuk membaliknya.',
+  'STACK 2026 by GDGoC ITB: finalist with Mercusoar, 6th in the semifinal. Turn the badge over':
+    'STACK 2026 oleh GDGoC ITB: finalis dengan Mercusoar, peringkat 6 di semifinal. Balik badge',
+  '6th in the semifinal': 'Peringkat 6 di semifinal',
+  'Built Mercusoar': 'Membuat Mercusoar',
+  'Team Jonathan Furry': 'Tim Jonathan Furry',
+  'Team leader': 'Ketua tim',
+  'Dec 2026 · GDGoC ITB': 'Des 2026 · GDGoC ITB',
+  'Mercusoar, a private help button for lab PCs. I led the team, built the hub and its security, and made the website.':
+    'Mercusoar, tombol minta bantuan yang privat untuk PC lab. Saya memimpin tim, membuat hub dan keamanannya, serta membuat websitenya.',
+  'Send a Flare': 'Kirim Flare',
+  'Help next': 'Bantu berikutnya',
+  'No Flares yet': 'Belum ada Flare',
+  'is next': 'berikutnya',
+  'Flare': 'Flare',
+  'Flares': 'Flare',
+  'Website': 'Website',
   'DSCO 2026: Top 10 of 59 teams. Turn the badge over': 'DSCO 2026: Top 10 dari 59 tim. Balik badge',
   'Rumpun Day 2026 data science competition: 5th place. Turn the badge over': 'Kompetisi data science Rumpun Day 2026: peringkat 5. Balik badge',
   'GBECC 2026 business case competition: semifinalist. Turn the badge over': 'Kompetisi business case GBECC 2026: semifinalis. Balik badge',
