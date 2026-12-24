@@ -53,12 +53,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,90,600&text=Xentil&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/style.css">
   <script>
-    // Decide whether the 3D intro plays (once per session, not for #links or reduced motion)
+    // Decide whether the 3D intro plays (once per session, not for #links or reduced motion),
+    // and whether the mascots wait off stage for their roll call (once per session, not with reduced motion)
     (function () {
-      var d = document.documentElement, seen = false;
-      try { seen = sessionStorage.getItem('introSeen') === '1'; } catch (e) {}
+      var d = document.documentElement, seen = false, called = false;
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      try { seen = sessionStorage.getItem('introSeen') === '1'; called = sessionStorage.getItem('rollCalled') === '1'; } catch (e) {}
       d.classList.add('js');
-      if (!seen && location.hash.length < 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-on');
+      if (!seen && location.hash.length < 2 && !calm) d.classList.add('intro-on');
+      if (!called && !calm) d.classList.add('rollcall');
     })();
   </script>
 </head>
