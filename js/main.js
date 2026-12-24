@@ -1338,7 +1338,7 @@ $$('.hall .slot').forEach((slot) => {
   const hall = $('.hall');
   let inView = false;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(hall);
-  const idle = (m) => !Room.busy() && !m.closest('.is-entering') && !m.classList.contains('is-trick');
+  const idle = (m) => !Room.busy() && !m.closest('.is-entering') && !m.classList.contains('is-trick') && !m.classList.contains('is-arriving');
 
   // now and then someone blinks
   const blink = () => {
@@ -1849,4 +1849,112 @@ $$('.hall .slot').forEach((slot) => {
     const pk = front && $('.peek[data-peek]', front);
     if (pk) { clearTimeout(timer); timer = setTimeout(() => { live = pk; start(pk); }, 1000); }
   }, { threshold: [0, .5, 1] }).observe(hall);
+})();
+
+/* ---------- Roll call: the first time the hall comes into view, the mascots arrive at their posts one after another ---------- */
+(() => {
+  const html = document.documentElement, hall = $('.hall');
+  if (!hall || !html.classList.contains('rollcall')) return;
+  const mascots = $$('.mascot', hall);
+  const waiting = new Set(mascots);
+  const DUR = 700, GAP = 300;
+
+  // how each one gets there; keyframes use translate/rotate/scale, so they stack on top of the mascots' own transforms
+  const ARRIVE = {
+    // drops onto the arch and bounces, in 8-bit steps
+    mewy: { ms: DUR, frames: [
+      { translate: '0 -150px', opacity: 0, easing: 'steps(1)' },
+      { translate: '0 -150px', opacity: 1, offset: .04, easing: 'steps(7, end)' },
+      { translate: '0 0', offset: .55, easing: 'steps(3, end)' },
+      { translate: '0 -16px', offset: .75, easing: 'steps(3, end)' },
+      { translate: '0 0', opacity: 1 },
+    ] },
+    // flaps in from the upper right and hooks on
+    ping: { ms: DUR + 100, play: (m) => playFrames(m, CAST.ping.tell, CAST.ping.tellFps, 0), frames: [
+      { translate: '150px -110px', rotate: '-24deg', opacity: 0, easing: 'cubic-bezier(.3, .7, .4, 1)' },
+      { opacity: 1, offset: .2 },
+      { translate: '-8px 10px', rotate: '8deg', offset: .75 },
+      { translate: '0 0', rotate: '0deg', opacity: 1 },
+    ] },
+    // rolls in curled up along the floor, then uncurls
+    shift: { ms: DUR + 150, play: (m) => playFrames(m, range(3, 10), 12, 0), frames: [
+      { translate: '-180px 0', opacity: 0, easing: 'cubic-bezier(.25, .8, .35, 1)' },
+      { opacity: 1, offset: .15 },
+      { translate: '0 0', opacity: 1 },
+    ] },
+    // slides out from behind its door
+    raccoon: { ms: DUR, frames: [
+      { translate: '-56px 6px', opacity: 0, easing: 'cubic-bezier(.3, 1.4, .5, 1)' },
+      { opacity: 1, offset: .25 },
+      { translate: '0 0', opacity: 1 },
+    ] },
+    // belly-slides in from the right, then stands up
+    pip: { ms: DUR + 150, frames: [
+      { translate: '170px 22px', rotate: '78deg', opacity: 0, easing: 'cubic-bezier(.2, .7, .4, 1)' },
+      { opacity: 1, offset: .12 },
+      { translate: '0 22px', rotate: '78deg', offset: .62, easing: 'cubic-bezier(.3, 1.5, .5, 1)' },
+      { translate: '0 0', rotate: '0deg', opacity: 1 },
+    ] },
+    // rolls onto the counter like a wheel
+    reelo: { ms: DUR, frames: [
+      { translate: '-120px 0', rotate: '-540deg', opacity: 0, easing: 'cubic-bezier(.2, .75, .35, 1)' },
+      { opacity: 1, offset: .15 },
+      { translate: '0 0', rotate: '0deg', opacity: 1 },
+    ] },
+    // swims up into its dish and wobbles to a stop
+    lyso: { ms: DUR + 100, frames: [
+      { translate: '0 54px', scale: '.3', opacity: 0, easing: 'cubic-bezier(.3, .8, .4, 1)' },
+      { opacity: 1, offset: .3 },
+      { translate: '0 -8px', scale: '1.08 .94', offset: .7 },
+      { translate: '0 0', scale: '1', opacity: 1 },
+    ] },
+  };
+
+  const arrive = (m, delay = 0) => {
+    if (!waiting.has(m)) return;
+    waiting.delete(m);
+    const a = ARRIVE[m.dataset.mascot];
+    m.classList.add('is-arrived', 'is-arriving');
+    if (!a || !m.animate) { m.classList.remove('is-arriving'); return; }
+    const run = m.animate(a.frames, { duration: a.ms, delay, fill: 'backwards' });
+    if (a.play) setTimeout(() => a.play(m), delay);
+    const done = () => m.classList.remove('is-arriving');
+    run.finished.then(done, done);
+    m._arrival = run;
+  };
+  // skip straight to the end (someone clicked before it got there)
+  const land = (m) => { arrive(m); if (m._arrival) m._arrival.finish(); };
+
+  // a mascot is "in view" when its door is shown in the hall and its middle is on screen
+  const inView = (m) => {
+    const slot = m.closest('.slot');
+    if (!slot || slot.style.visibility === 'hidden' || parseFloat(slot.style.opacity || '1') < .5) return false;
+    const r = m.getBoundingClientRect(), x = r.left + r.width / 2;
+    return x > 0 && x < innerWidth;
+  };
+  const callVisible = (gap) => {
+    const now = [...waiting].filter(inView).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    now.forEach((m, i) => arrive(m, i * gap));
+    return now.length;
+  };
+
+  let started = false, seen = false;
+  const begin = () => {
+    if (started || !seen || html.classList.contains('intro-on')) return;
+    started = true;
+    try { sessionStorage.setItem('rollCalled', '1'); } catch (e) { /* private mode */ }
+    callVisible(GAP);
+  };
+  new IntersectionObserver(([e]) => { seen = e.intersectionRatio >= .4; begin(); }, { threshold: [0, .4, .7] }).observe(hall);
+  // wait for the intro to finish if it is playing
+  new MutationObserver(begin).observe(html, { attributes: true, attributeFilter: ['class'] });
+
+  // the ones out of view arrive the first time you turn the hall to them
+  hall.addEventListener('settle', () => { if (started) callVisible(200); });
+  // clicking a door or a mascot before its mascot got there: it is there at once
+  hall.addEventListener('click', (e) => {
+    const slot = e.target.closest('.slot');
+    const m = slot && $('.mascot', slot);
+    if (m && waiting.has(m)) land(m);
+  }, true);
 })();

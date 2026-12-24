@@ -1310,6 +1310,9 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .door.is-open .door__spill { opacity: 1; }
 .door.is-open .door__leaf { transform: rotateY(80deg); }
 
+/* ---------- Roll call: the first time the hall comes into view, the mascots arrive at their posts (main.js) ---------- */
+.rollcall .hall .mascot:not(.is-arrived) { opacity: 0; pointer-events: none; }
+
 /* ---------- Peephole previews: a porthole in each door plays a short silent clip of the site (main.js) ---------- */
 .peek {
   --px: polygon(30% 0, 70% 0, 70% 5%, 85% 5%, 85% 15%, 95% 15%, 95% 30%, 100% 30%, 100% 70%, 95% 70%, 95% 85%, 85% 85%, 85% 95%, 70% 95%, 70% 100%, 30% 100%, 30% 95%, 15% 95%, 15% 85%, 5% 85%, 5% 70%, 0 70%, 0 30%, 5% 30%, 5% 15%, 15% 15%, 15% 5%, 30% 5%);
