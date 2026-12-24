@@ -1310,6 +1310,59 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .door.is-open .door__spill { opacity: 1; }
 .door.is-open .door__leaf { transform: rotateY(80deg); }
 
+/* ---------- Peephole previews: a porthole in each door plays a short silent clip of the site (main.js) ---------- */
+.peek {
+  --px: polygon(30% 0, 70% 0, 70% 5%, 85% 5%, 85% 15%, 95% 15%, 95% 30%, 100% 30%, 100% 70%, 95% 70%, 95% 85%, 85% 85%, 85% 95%, 70% 95%, 70% 100%, 30% 100%, 30% 95%, 15% 95%, 15% 85%, 5% 85%, 5% 70%, 0 70%, 0 30%, 5% 30%, 5% 15%, 15% 15%, 15% 5%, 30% 5%);
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  z-index: 1;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #000;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.55);
+  transition: opacity .3s var(--ease), transform .5s var(--ease);
+}
+.peek video, .peek img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.peek::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.door.is-peeking .peek { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.door.is-open .peek, .door.is-fx .peek { opacity: 0; transition-duration: .15s; }
+
+/* Mewing: a pixel ring in the door's cyan, outlined in its navy */
+.peek--mewing { border-radius: 0; clip-path: var(--px); padding: 4px; background: #3EF0E8; }
+.peek--mewing video, .peek--mewing img { clip-path: var(--px); border-radius: 0; }
+.peek--mewing::after { inset: 4px; clip-path: var(--px); box-shadow: inset 0 0 0 2px #061430; }
+/* ZeroSignal: a navy outline with a hard offset shadow, like its cards */
+.peek--zero { border: 3px solid #1D2340; box-shadow: 3px 3px 0 #1D2340; }
+/* Glitch Type: magenta and cyan neon tubes */
+.peek--glitch { border: 2px solid #FF3FD2; box-shadow: 0 0 0 2px #0B0619, 0 0 0 4px #2EE6F5, 0 0 8px rgb(255 63 210 / .45); }
+/* Sketchy: a wobbly circle drawn twice in pen */
+.peek--sketch { border: 1.6px solid #1D2340; border-radius: 48% 52% 50% 46% / 52% 46% 54% 48%; }
+.peek--sketch::after { inset: -4px; border: 1px solid #1D2340; border-radius: 52% 46% 49% 53% / 47% 54% 46% 53%; opacity: .45; transform: rotate(-8deg); }
+/* Xentinel: a hole cut through the ice */
+.peek--xentinel { border: 5px solid #EAF7FA; box-shadow: 0 3px 0 #BFE3EE, 0 7px 12px rgb(0 0 0 / .35); }
+.peek--xentinel::after { box-shadow: inset 0 0 0 2px rgb(159 211 227 / .8), inset 0 6px 10px rgb(7 38 69 / .45); }
+/* Lysogenic: the microscope's eyepiece, with a mint reticle */
+.peek--lyso { border: 5px solid #24122E; box-shadow: 0 0 0 1px rgb(140 242 199 / .35); }
+.peek--lyso::after {
+  box-shadow: inset 0 0 0 1px rgb(140 242 199 / .7);
+  background:
+    linear-gradient(#8CF2C7 0 0) 50% 0 / 1px 12% no-repeat,
+    linear-gradient(#8CF2C7 0 0) 50% 100% / 1px 12% no-repeat,
+    linear-gradient(#8CF2C7 0 0) 0 50% / 12% 1px no-repeat,
+    linear-gradient(#8CF2C7 0 0) 100% 50% / 12% 1px no-repeat;
+}
+/* Reelo: the clip fills the booth window and the shutter rolls up higher to show it */
+.peek--booth { inset: 0; top: 0; left: 0; width: auto; aspect-ratio: auto; border-radius: 0; transform: none; }
+.door--booth.is-peeking .peek { transform: none; }
+.door--booth.is-peeking .booth__shutter { transform: translateY(-80%); }
+.door--booth.is-open .peek { opacity: 0; }
+.door--booth.is-open.is-peeking .booth__shutter { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) { .peek { transition: opacity .2s; transform: translate(-50%, -50%); } .peek--booth, .door--booth.is-peeking .peek { transform: none; } }
+
 /* ---------- Entrances (ENTRANCES in main.js): the leaf stays shut while the door's own effect plays ---------- */
 @property --sr { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .slot--live .door.is-fx .door__leaf { transform: none; transition: transform .2s var(--ease), opacity .3s var(--ease); }

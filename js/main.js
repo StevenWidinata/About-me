@@ -1763,3 +1763,90 @@ $$('.hall .slot').forEach((slot) => {
   list.addEventListener('pointerleave', hide);
   addEventListener('scroll', hide, { passive: true });
 })();
+
+/* ---------- Peephole previews: a porthole on each door plays a short silent clip of the site ---------- */
+(() => {
+  const hall = $('.hall');
+  if (!hall) return;
+  const peeks = $$('.peek[data-peek]', hall);
+  if (!peeks.length) return;
+  const touch = matchMedia('(hover: none)').matches;
+  // reduced motion or a data saver: the porthole shows a still frame instead of the clip
+  const still = reduceMotion || (navigator.connection && navigator.connection.saveData);
+  const doorOf = (pk) => pk.closest('.door');
+
+  // the clip is only made the first time its door is hovered or centred
+  const fill = (pk) => {
+    if (pk.firstChild) return pk.firstChild;
+    const base = `assets/peeks/${pk.dataset.peek}`;
+    let el;
+    if (still) {
+      el = new Image();
+      el.alt = '';
+      el.src = `${base}.webp`;
+    } else {
+      el = document.createElement('video');
+      el.muted = true;
+      el.playsInline = true;
+      el.loop = !touch;
+      el.preload = 'auto';
+      el.poster = `${base}.webp`;
+      el.disablePictureInPicture = true;
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = `<source src="${base}.webm" type="video/webm"><source src="${base}.mp4" type="video/mp4">`;
+      if (touch) el.addEventListener('ended', () => stop(pk));
+    }
+    pk.append(el);
+    return el;
+  };
+
+  const start = (pk) => {
+    const door = doorOf(pk);
+    if (!door || door.classList.contains('is-open')) return;
+    const el = fill(pk);
+    door.classList.add('is-peeking');
+    if (el.play) { el.currentTime = 0; el.play().catch(() => {}); }
+  };
+  const stop = (pk) => {
+    const door = doorOf(pk);
+    if (door) door.classList.remove('is-peeking');
+    const el = pk.firstChild;
+    if (el && el.pause) setTimeout(() => { if (!door.classList.contains('is-peeking')) el.pause(); }, 300);
+  };
+
+  if (!touch) {
+    // mouse: plays while you hover the door (or tab to it), and stops when you leave
+    peeks.forEach((pk) => {
+      const door = doorOf(pk);
+      door.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') start(pk); });
+      door.addEventListener('pointerleave', () => stop(pk));
+      door.addEventListener('focus', () => { if (door.matches(':focus-visible')) start(pk); });
+      door.addEventListener('blur', () => stop(pk));
+      door.addEventListener('click', () => stop(pk));
+    });
+    return;
+  }
+
+  // touch: the door that has rested in the middle of the hall for a second plays its clip once
+  let timer = 0, live = null, inView = false;
+  const halt = () => { clearTimeout(timer); if (live) { stop(live); live = null; } };
+  hall.addEventListener('settle', (e) => {
+    halt();
+    const pk = e.detail && $('.peek[data-peek]', e.detail);
+    if (!pk || !inView) return;
+    timer = setTimeout(() => { live = pk; start(pk); }, 1000);
+  });
+  // turning the hall or opening a door stops it
+  hall.addEventListener('pointerdown', halt);
+  hall.addEventListener('click', halt, true);
+  new IntersectionObserver(([en]) => {
+    const was = inView;
+    inView = en.intersectionRatio > .5;
+    if (!inView) { halt(); return; }
+    if (was) return;
+    // coming into view: the door facing you (the one drawn on top) gets its turn
+    const front = $$('.slot', hall).sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0))[0];
+    const pk = front && $('.peek[data-peek]', front);
+    if (pk) { clearTimeout(timer); timer = setTimeout(() => { live = pk; start(pk); }, 1000); }
+  }, { threshold: [0, .5, 1] }).observe(hall);
+})();
