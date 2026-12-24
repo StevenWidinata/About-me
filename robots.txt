@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://steven-widinata.vercel.app/sitemap.xml
