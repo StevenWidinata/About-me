@@ -1613,3 +1613,62 @@ $$('.hall .slot').forEach((slot) => {
     if (++clicks === 5) { clicks = 0; if (!reduceMotion) shower(); else toast(t('You found the meteor shower! Make a wish.')); }
   });
 })();
+
+/* ---------- More work: a small screenshot of the site follows the cursor down the rows (mouse only) ---------- */
+(() => {
+  const list = $('.more__list');
+  if (!list || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const rows = $$('li[data-peek]', list);
+  if (!rows.length) return;
+
+  const peek = document.createElement('div');
+  peek.className = 'more-peek';
+  peek.setAttribute('aria-hidden', 'true');
+  peek.innerHTML = '<img alt="" width="640" height="400" decoding="async">';
+  document.body.append(peek);
+  const img = $('img', peek);
+  const W = 280, H = 175, GAP = 28;
+
+  let loaded = false, on = false, raf = 0;
+  const pos = { x: 0, y: 0, r: 0 }, aim = { x: 0, y: 0, r: 0 };
+
+  const draw = () => { peek.style.transform = `translate3d(${pos.x.toFixed(1)}px,${pos.y.toFixed(1)}px,0) rotate(${pos.r.toFixed(2)}deg)`; };
+  const tick = () => {
+    const k = .2;
+    pos.x += (aim.x - pos.x) * k;
+    pos.y += (aim.y - pos.y) * k;
+    pos.r += (aim.r - pos.r) * k;
+    draw();
+    // rest once it has caught up, so nothing runs while the cursor is still
+    raf = Math.abs(aim.x - pos.x) + Math.abs(aim.y - pos.y) + Math.abs(aim.r - pos.r) > .3 ? requestAnimationFrame(tick) : 0;
+  };
+
+  const place = (e, jump) => {
+    const right = e.clientX + GAP + W < innerWidth - 16;
+    const x = right ? e.clientX + GAP : e.clientX - GAP - W;
+    const y = Math.max(72, Math.min(innerHeight - H - 16, e.clientY - H / 2));
+    // a slight tilt that leans with the side it sits on and with how fast the cursor moves
+    const lean = reduceMotion ? 0 : Math.max(-5, Math.min(5, (right ? -2 : 2) + (x - aim.x) * .15));
+    aim.x = x; aim.y = y; aim.r = lean;
+    if (jump || reduceMotion) { pos.x = x; pos.y = y; pos.r = lean; draw(); return; }
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+
+  const hide = () => { on = false; peek.classList.remove('is-on'); };
+
+  list.addEventListener('pointerenter', () => {
+    if (loaded) return;
+    loaded = true;
+    rows.forEach((r) => { const i = new Image(); i.src = r.dataset.peek; });
+  });
+  list.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const row = e.target.closest('li[data-peek]');
+    if (!row) { hide(); return; }
+    if (!img.src.endsWith(row.dataset.peek)) img.src = row.dataset.peek;
+    place(e, !on);
+    if (!on) { on = true; peek.classList.add('is-on'); }
+  });
+  list.addEventListener('pointerleave', hide);
+  addEventListener('scroll', hide, { passive: true });
+})();
