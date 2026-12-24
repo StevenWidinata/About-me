@@ -237,6 +237,9 @@ const ID = {
 
   'Swipe': 'Geser',
   'Journey constellation': 'Rasi bintang perjalanan',
+  'Door sounds': 'Suara pintu',
+  'Sound on': 'Suara nyala',
+  'Sound off': 'Suara mati',
   'Go to': 'Ke',
   'More work': 'Karya lainnya',
   'Turns your notes and PDFs into AI quizzes that explain every answer.': 'Mengubah catatan dan PDF menjadi kuis AI yang menjelaskan setiap jawaban.',

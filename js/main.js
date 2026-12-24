@@ -1191,6 +1191,7 @@ const Room = (() => {
     const id = door.dataset.project, custom = Boolean(ENTRANCES[id]), entrance = { ...ENTRANCE_DEFAULT, ...ENTRANCES[id] };
     current = { id, door, mascot, cast: castOf(mascot), entrance, mode, custom, fx: [], classes: [], anims: [], stops: [], ...extra };
     if (slot) slot.classList.add('is-entering');
+    $('.hall')?.dispatchEvent(new CustomEvent('enter', { detail: { id, mode } }));
     loadRoomFonts(id);
     if (mascot) ['--flip', '--lean', '--lx', '--ly'].forEach((v) => mascot.style.removeProperty(v));
     fill(id);
@@ -1957,4 +1958,129 @@ $$('.hall .slot').forEach((slot) => {
     const m = slot && $('.mascot', slot);
     if (m && waiting.has(m)) land(m);
   }, true);
+})();
+
+/* ---------- Door sounds: off by default; each door plays its own short sound as it opens (made with Web Audio) ---------- */
+(() => {
+  const hall = $('.hall'), btn = $('.hall__sound');
+  if (!hall || !btn) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { btn.hidden = true; return; }
+  let on = false, ctx = null, master = null;
+  try { on = localStorage.getItem('doorSound') === '1'; } catch (e) { /* private mode */ }
+
+  // the context is made on the first click, as browsers require
+  const audio = () => {
+    if (!ctx) {
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = .22; // quiet
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  };
+
+  // small building blocks
+  const env = (g, t, peak, attack, decay) => {
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(.0001, t + attack + decay);
+  };
+  const tone = (type, freq, t, { peak = .5, attack = .005, decay = .2, to = null, glide = .1, out = master } = {}) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + glide);
+    env(g, t, peak, attack, decay);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + attack + decay + .05);
+  };
+  let noiseBuf = null;
+  const noise = (t, dur, { type = 'bandpass', freq = 2000, q = 1, to = null, peak = .5, attack = .005, decay = dur } = {}) => {
+    if (!noiseBuf) {
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    f.type = type;
+    f.frequency.setValueAtTime(freq, t);
+    if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    f.Q.value = q;
+    env(g, t, peak, attack, decay);
+    src.connect(f).connect(g).connect(master);
+    src.start(t);
+    src.stop(t + attack + decay + .05);
+    return g;
+  };
+
+  const SOUNDS = {
+    // Mewing Academy: an 8-bit "press start" chime
+    mewing: (t) => {
+      [523.25, 659.25, 783.99].forEach((f, i) => tone('square', f, t + i * .075, { peak: .22, decay: .09 }));
+      tone('square', 1046.5, t + .225, { peak: .22, decay: .45 });
+    },
+    // ZeroSignal: a sonar ping and its echo
+    zero: (t) => {
+      tone('sine', 1250, t, { peak: .6, attack: .004, decay: 1.1, to: 1150, glide: .4 });
+      tone('sine', 1250, t + .38, { peak: .18, attack: .004, decay: .8, to: 1150, glide: .4 });
+    },
+    // Glitch Type: a quick burst of key clacks
+    glitch: (t) => {
+      [0, .085, .16, .27, .34, .45].forEach((d, i) => {
+        noise(t + d, .03, { freq: 2600 + (i % 3) * 600, q: 3, peak: .7, attack: .001, decay: .035 });
+        tone('triangle', 180 + (i % 2) * 40, t + d, { peak: .25, attack: .001, decay: .03 });
+      });
+    },
+    // Sketchy: three strokes of a pen across paper
+    sketchy: (t) => {
+      [[0, 2600, 3400], [.22, 3200, 2400], [.44, 2800, 3600]].forEach(([d, a, b]) => noise(t + d, .17, { freq: a, to: b, q: 2.5, peak: .4, attack: .03, decay: .15 }));
+    },
+    // Xentinel: a splash, then a few bubbles
+    xentinel: (t) => {
+      noise(t, .6, { type: 'lowpass', freq: 3200, to: 380, q: .7, peak: .7, attack: .01, decay: .6 });
+      [.25, .38, .5, .66].forEach((d, i) => tone('sine', 520 + i * 90, t + d, { peak: .22, attack: .005, decay: .07, to: 900 + i * 120, glide: .06 }));
+    },
+    // Reelo: a film projector whirring up
+    reelo: (t) => {
+      tone('sine', 110, t, { peak: .2, attack: .15, decay: 1.1 });
+      for (let i = 0; i < 20; i++) noise(t + i * .055, .02, { freq: 1500, q: 4, peak: .35 * Math.min(1, (i + 3) / 8) * (i > 14 ? (20 - i) / 6 : 1), attack: .001, decay: .02 });
+    },
+    // Lysogenic: a squishy pop
+    lyso: (t) => {
+      tone('sine', 480, t, { peak: .6, attack: .005, decay: .16, to: 110, glide: .14 });
+      noise(t + .17, .04, { freq: 1800, q: 1.5, peak: .5, attack: .001, decay: .05 });
+      tone('sine', 950, t + .17, { peak: .4, attack: .002, decay: .14, to: 300, glide: .12 });
+    },
+  };
+
+  const render = () => {
+    btn.setAttribute('aria-pressed', String(on));
+    btn.title = t(on ? 'Sound on' : 'Sound off');
+  };
+  btn.addEventListener('click', () => {
+    on = !on;
+    try { localStorage.setItem('doorSound', on ? '1' : '0'); } catch (e) { /* private mode */ }
+    render();
+    // a soft two-note blip to say it is on
+    if (on) { audio(); const n = ctx.currentTime + .02; master.gain.setValueAtTime(.22, n); tone('sine', 660, n, { peak: .25, decay: .08 }); tone('sine', 990, n + .08, { peak: .25, decay: .12 }); }
+  });
+  // evens them out: each one peaks at about the same (quiet) level
+  const LEVEL = { mewing: 3.2, zero: 1.2, glitch: 1.7, sketchy: 3, xentinel: 1.3, reelo: 3, lyso: 1.2 };
+  hall.addEventListener('enter', (e) => {
+    const play = on && SOUNDS[e.detail.id];
+    if (!play) return;
+    audio();
+    const at = ctx.currentTime + .02;
+    master.gain.setValueAtTime(.22 * (LEVEL[e.detail.id] || 1), at);
+    play(at);
+  });
+  render();
+  // the tooltip follows the language switch
+  const langBtn = $('.lang-toggle');
+  if (langBtn) langBtn.addEventListener('click', () => setTimeout(render, 0));
 })();
