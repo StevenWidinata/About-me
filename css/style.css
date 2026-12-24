@@ -639,6 +639,93 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .timeline__chapter a { color: var(--accent); font-style: italic; }
 .timeline__chapter a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+/* ---------- Journey constellation: the chapters as stars climbing to the top right (wide screens only) ---------- */
+.sky, .sky[hidden] { display: none; }
+@media (min-width: 1200px) {
+  /* the constellation's column runs 10rem past the timeline (taken back with the negative margin),
+     so it is still in view when the last star lights */
+  .journey__layout { display: grid; grid-template-columns: minmax(0, 44rem) minmax(0, 1fr); grid-template-rows: auto 10rem; column-gap: clamp(2rem, 4vw, 3.5rem); margin-bottom: -10rem; }
+  .journey__layout > .timeline { grid-area: 1 / 1; }
+  .sky:not([hidden]) {
+    grid-area: 1 / 2 / 3 / 3;
+    position: sticky;
+    top: 7rem;
+    align-self: start;
+    display: block;
+    height: min(34rem, calc(100vh - 10rem));
+    aspect-ratio: 5 / 7;
+    max-width: 100%;
+    justify-self: center;
+  }
+}
+.sky__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sky__seg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: .35;
+  stroke-opacity: .55;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset .9s var(--ease);
+}
+.sky__seg.is-drawn { stroke-dashoffset: 0; }
+/* the unfinished last thread: dashed, so it fades in instead of drawing */
+.sky__seg--next { stroke-dasharray: .03 .03; stroke-dashoffset: 0; opacity: 0; transition: opacity .9s var(--ease); }
+.sky__seg--next.is-drawn { opacity: 1; }
+
+.sky__star {
+  position: absolute;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+/* the star itself: a small diamond like the ones on the timeline rail */
+.sky__star::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  transform: translate(-50%, -50%) rotate(45deg);
+  transition: background .5s var(--ease), border-color .5s, box-shadow .5s, transform .4s var(--ease);
+}
+.sky__star--big::before { width: 11px; height: 11px; }
+.sky__star--next::before { border-style: dashed; }
+.sky__star.is-lit::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 70%, transparent); }
+.sky__star--next.is-lit::before { background: var(--bg); }
+.sky__star.is-current::before { transform: translate(-50%, -50%) rotate(45deg) scale(1.45); }
+.sky__star:hover::before { border-color: var(--accent); transform: translate(-50%, -50%) rotate(45deg) scale(1.6); }
+.sky__star:focus-visible { outline: none; }
+.sky__star:focus-visible::after { content: ''; position: absolute; inset: .35rem; border: 1px solid var(--brass-hi); border-radius: 50%; }
+.sky__star:active::before { transform: translate(-50%, -50%) rotate(45deg) scale(1.2); }
+
+/* the chapter you are reading, written beside its star like the intro's planet labels */
+.sky__label {
+  position: absolute;
+  width: max-content;
+  max-width: 13rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: var(--accent);
+  transform: translate(.9rem, .5rem);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .45s var(--ease);
+}
+.sky__label.is-left { text-align: right; transform: translate(calc(-100% - .9rem), calc(-100% - .5rem)); }
+.sky__label.is-on { opacity: 1; }
+.sky__label span { display: block; margin-bottom: .15rem; font-family: var(--font-mono); font-style: normal; font-size: .68rem; letter-spacing: .08em; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .sky__seg, .sky__seg--next, .sky__label, .sky__star::before { transition: none; } }
+
 /* ---------- Projects: a hallway of doors (always dark, like a gallery room) ---------- */
 .projects { padding-bottom: 0; }
 .doors__head .section-head { margin-bottom: 0; }

@@ -687,6 +687,7 @@
             <p class="section-lead">Each chapter is a star. Scroll down and watch the constellation take shape.</p>
           </div>
 
+          <div class="journey__layout">
           <ol class="timeline" role="list">
             <li class="timeline__item reveal">
               <span class="timeline__star" aria-hidden="true"></span>
@@ -951,6 +952,13 @@
               <p class="timeline__chapter"><a href="#possibilities">To be continued →</a></p>
             </li>
           </ol>
+
+          <!-- the same chapters as a constellation that climbs as you read (wide screens; drawn by main.js) -->
+          <nav class="sky" aria-label="Journey constellation" hidden>
+            <svg class="sky__lines" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <p class="sky__label" aria-hidden="true"></p>
+          </nav>
+          </div>
         </div>
       </section>
 

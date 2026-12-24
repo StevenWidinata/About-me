@@ -236,6 +236,8 @@ const ID = {
   'The bloodstream and the lungs are built so far': 'Sejauh ini aliran darah dan paru-paru sudah dibuat',
 
   'Swipe': 'Geser',
+  'Journey constellation': 'Rasi bintang perjalanan',
+  'Go to': 'Ke',
   'More work': 'Karya lainnya',
   'Turns your notes and PDFs into AI quizzes that explain every answer.': 'Mengubah catatan dan PDF menjadi kuis AI yang menjelaskan setiap jawaban.',
   'One launchpad for AI tools: write a prompt once, send it to any AI.': 'Satu peluncur untuk alat AI: tulis prompt sekali, kirim ke AI mana pun.',

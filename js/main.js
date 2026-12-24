@@ -124,6 +124,97 @@ const t = (s) => (lang === 'id' && ID[s]) || s;
   addEventListener('resize', onScroll);
 })();
 
+/* ---------- Journey constellation: each chapter is a star on a path that climbs to the top right ---------- */
+(() => {
+  const sky = $('.sky'), line = $('.timeline');
+  if (!sky || !line) return;
+  const items = $$('.timeline__item', line);
+  const n = items.length;
+  if (n < 2) return;
+  sky.hidden = false;
+  const svg = $('.sky__lines', sky), label = $('.sky__label', sky);
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // a rising path from bottom left to top right, nudged left and right so it reads as a constellation, not a ruler
+  // (a gentle S-bend plus small nudges, tuned so neighbouring stars stay at least ~35px apart)
+  const JX = [0, 2, -2, 1, -1, 2, -2, 1, -1, 2];
+  const JY = [0, -1, 1, -1, 1, -1, 1, -1, 1, -1];
+  const pts = items.map((_, i) => {
+    const k = i / (n - 1);
+    const edge = i === 0 || i === n - 1;
+    return {
+      x: 14 + k * 72 - 8 * Math.sin(k * Math.PI * 2) + (edge ? 0 : JX[i % JX.length]),
+      y: 128 - k * 116 + (edge ? 0 : JY[i % JY.length]),
+    };
+  });
+
+  // the thread between neighbouring stars: drawn in when the later star lights; the last one is dashed, it isn't finished
+  const segs = pts.slice(1).map((p, i) => {
+    const l = document.createElementNS(NS, 'line');
+    const a = pts[i];
+    l.setAttribute('x1', a.x); l.setAttribute('y1', a.y); l.setAttribute('x2', p.x); l.setAttribute('y2', p.y);
+    l.setAttribute('pathLength', '1');
+    l.setAttribute('class', `sky__seg${i === n - 2 && items[n - 1].querySelector('.timeline__star--next') ? ' sky__seg--next' : ''}`);
+    svg.append(l);
+    return l;
+  });
+
+  const nameOf = (it) => {
+    const h = $('h3', it) || $('.timeline__chapter', it);
+    const when = $('time', it);
+    const name = h ? [...h.childNodes].filter((c) => c.nodeName !== 'TIME').map((c) => c.textContent).join('').replace(/→/g, '').trim() : '';
+    return { name, when: when && when.closest('.timeline__meta, .timeline__chapter') ? when.textContent.trim() : '' };
+  };
+
+  const stars = items.map((it, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sky__star';
+    if ($('.timeline__star--big', it)) b.classList.add('sky__star--big');
+    if ($('.timeline__star--next', it)) b.classList.add('sky__star--next');
+    b.style.left = `${pts[i].x}%`;
+    b.style.top = `${(pts[i].y / 140) * 100}%`;
+    b.addEventListener('click', () => it.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }));
+    sky.append(b);
+    return b;
+  });
+
+  const nameAll = () => stars.forEach((b, i) => {
+    const { name, when } = nameOf(items[i]);
+    b.setAttribute('aria-label', `${t('Go to')} ${name}${when ? `, ${when}` : ''}`);
+  });
+
+  let shown = -2;
+  const render = () => {
+    const lit = items.map((it) => it.classList.contains('is-lit'));
+    const cur = lit.lastIndexOf(true);
+    stars.forEach((b, i) => { b.classList.toggle('is-lit', lit[i]); b.classList.toggle('is-current', i === cur); });
+    segs.forEach((s, i) => s.classList.toggle('is-drawn', lit[i + 1]));
+    if (cur === shown) return;
+    shown = cur;
+    if (cur < 0) { label.classList.remove('is-on'); return; }
+    const { name, when } = nameOf(items[cur]);
+    label.innerHTML = `${when ? `<span>${when}</span>` : ''}${name}`;
+    // the path climbs to the top right, so the earlier star is below left and the next above right:
+    // the label sits in an empty corner, below right, or above left near the edge
+    label.classList.toggle('is-left', pts[cur].x > 62);
+    label.style.left = `${pts[cur].x}%`;
+    label.style.top = `${(pts[cur].y / 140) * 100}%`;
+    label.classList.remove('is-on');
+    void label.offsetWidth; // restart the fade for the new chapter
+    label.classList.add('is-on');
+  };
+
+  // follow the timeline's own lit stars rather than measuring the page again
+  const mo = new MutationObserver(render);
+  items.forEach((it) => mo.observe(it, { attributes: true, attributeFilter: ['class'] }));
+  nameAll();
+  render();
+  // names follow the language switch
+  const langBtn = $('.lang-toggle');
+  if (langBtn) langBtn.addEventListener('click', () => setTimeout(() => { nameAll(); shown = -2; render(); }, 0));
+})();
+
 
 /* ---------- Toast + copy-to-clipboard (Discord has no profile URL) ---------- */
 const toast = (() => {
