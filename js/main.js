@@ -1253,6 +1253,7 @@ const Room = (() => {
     restore(back).then(() => back.door.closest('.slot')?.classList.remove('is-entering'));
     back.door.focus({ preventScroll: true });
     busy = false;
+    $('.hall')?.dispatchEvent(new CustomEvent('leave', { detail: { id: back.id } }));
   };
 
   $('.room__back', room).addEventListener('click', close);
@@ -2083,4 +2084,158 @@ $$('.hall .slot').forEach((slot) => {
   // the tooltip follows the language switch
   const langBtn = $('.lang-toggle');
   if (langBtn) langBtn.addEventListener('click', () => setTimeout(render, 0));
+})();
+
+/* ---------- Pocket companion: after you leave a room, its mascot keeps you company in the corner ---------- */
+(() => {
+  const hall = $('.hall');
+  if (!hall) return;
+  const store = (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+  const read = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+  if (read('buddyGone') === '1') return;
+
+  const box = document.createElement('div');
+  box.className = 'buddy is-away';
+  box.hidden = true;
+  box.innerHTML = '<button class="buddy__pal" type="button"><span class="buddy__body"></span></button><button class="buddy__close" type="button"><span aria-hidden="true">×</span></button>';
+  document.body.append(box);
+  const pal = $('.buddy__pal', box), body = $('.buddy__body', box), closeBtn = $('.buddy__close', box);
+  const small = matchMedia('(max-width: 700px)');
+  let id = null, mascot = null, gone = false, hallNear = false, footNear = false;
+
+  const nameOf = () => (mascot ? mascot.getAttribute('aria-label').split(/[,.]/)[0].trim() : '');
+  const label = () => {
+    pal.setAttribute('aria-label', `${nameOf()}: ${t('back to its door')}`);
+    closeBtn.setAttribute('aria-label', `${t('Dismiss')} ${nameOf()}`);
+  };
+
+  // a copy of the mascot, sized for the corner: sprite sheets keep their frames, drawn ones are cloned with fresh ids
+  const dress = () => {
+    const h = small.matches ? 40 : 56;
+    const sprite = $('.mascot__sprite', mascot);
+    if (sprite) {
+      const cs = getComputedStyle(mascot), s = document.createElement('span');
+      s.className = 'mascot__sprite';
+      // (--sheet is used inside css/style.css, so its url stays relative to that file)
+      ['--fw', '--fh', '--n', '--sheet'].forEach((v) => s.style.setProperty(v, cs.getPropertyValue(v).trim()));
+      s.style.setProperty('--s', (h / parseFloat(cs.getPropertyValue('--fh'))).toFixed(3));
+      body.replaceChildren(s);
+    } else {
+      const svg = $('svg', mascot);
+      let html = svg ? svg.outerHTML : '';
+      [...html.matchAll(/id="([^"]+)"/g)].forEach(([, x]) => { html = html.split(`id="${x}"`).join(`id="${x}-pal"`).split(`#${x})`).join(`#${x}-pal)`); });
+      body.innerHTML = html;
+    }
+    label();
+  };
+
+  const show = () => {
+    const away = gone || !id || hallNear;
+    box.classList.toggle('is-away', away);
+  };
+
+  const hopIn = () => {
+    if (reduceMotion || !body.animate) return;
+    body.animate([
+      { translate: '-70px 0', opacity: 0 },
+      { translate: '-30px -26px', opacity: 1, offset: .45 },
+      { translate: '0 0', offset: .8 },
+      { translate: '0 -6px', offset: .9 },
+      { translate: '0 0' },
+    ], { duration: 650, easing: 'cubic-bezier(.3, .7, .4, 1)' });
+  };
+
+  const join = (newId) => {
+    const m = $(`.door[data-project="${newId}"]`, hall)?.closest('.slot')?.querySelector('.mascot');
+    if (!m || gone) return;
+    const fresh = newId !== id;
+    id = newId; mascot = m;
+    store('buddy', id);
+    if (fresh) dress();
+    box.hidden = false;
+    requestAnimationFrame(() => { show(); if (fresh && !hallNear) hopIn(); });
+  };
+
+  // the room closes with the hall on screen, so it hops in as soon as you scroll away
+  hall.addEventListener('leave', (e) => join(e.detail.id));
+  new IntersectionObserver(([e]) => {
+    const was = hallNear;
+    hallNear = e.intersectionRatio > .25;
+    show();
+    if (was && !hallNear && id && !gone) hopIn();
+  }, { threshold: [0, .25, .5] }).observe(hall);
+  // at the bottom of the page it rises above the footer instead of sitting on its text
+  const foot = $('.footer');
+  if (foot) {
+    let queued = false;
+    const lift = () => { queued = false; box.style.setProperty('--lift', `${Math.max(0, innerHeight - foot.getBoundingClientRect().top).toFixed(0)}px`); };
+    const onScroll = () => { if (footNear && !queued) { queued = true; requestAnimationFrame(lift); } };
+    new IntersectionObserver(([e]) => { footNear = e.isIntersecting; lift(); }).observe(foot);
+    addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  // a glance toward the section that comes into view, then one small move; it rests between moves
+  let resting = false, pending = null;
+  const move = async (kind) => {
+    if (reduceMotion || box.classList.contains('is-away')) return;
+    // a section reached while it rests gets its move once the rest is over, if you are still there
+    if (resting) { pending = kind; return; }
+    resting = true;
+    box.classList.add('is-glancing');
+    const c = CAST[mascot.dataset.mascot] || {};
+    const pupils = c.pupils ? $$(c.pupils, body) : [];
+    pupils.forEach((p) => { p.style.translate = `${(c.reach || 3) * .7}px ${-(c.reach || 3) * .7}px`; });
+    await wait(500);
+    if (kind === 'wave') {
+      await body.animate([{ rotate: '0deg' }, { rotate: '12deg' }, { rotate: '-10deg' }, { rotate: '10deg' }, { rotate: '0deg' }], { duration: 900, easing: 'ease-in-out' }).finished;
+    } else if (kind === 'hop' || !$('.mascot__sprite', body)) {
+      await body.animate([{ translate: '0 0' }, { translate: '0 -12px', offset: .4 }, { translate: '0 0', offset: .75 }, { translate: '0 -3px', offset: .88 }, { translate: '0 0' }], { duration: 600, easing: 'ease-out' }).finished;
+    } else {
+      await playFrames(body, c.tell, c.tellFps, 0);
+    }
+    await wait(400);
+    box.classList.remove('is-glancing');
+    pupils.forEach((p) => { p.style.translate = ''; });
+    setTimeout(() => {
+      resting = false;
+      const k = pending;
+      pending = null;
+      if (k && MOVES[lastSection] === k) move(k);
+    }, 2500);
+  };
+  const MOVES = { top: 'glance', about: 'move', journey: 'hop', possibilities: 'move', contact: 'wave' };
+  let lastSection = null;
+  const watch = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (!en.isIntersecting || !id || gone) return;
+    const sec = en.target.id;
+    if (sec === lastSection) return;
+    lastSection = sec;
+    const kind = MOVES[sec];
+    if (kind === 'glance') { box.classList.add('is-glancing'); setTimeout(() => box.classList.remove('is-glancing'), 1200); }
+    else if (kind) move(kind);
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  Object.keys(MOVES).forEach((s) => { const el = document.getElementById(s); if (el) watch.observe(el); });
+
+  // clicking it takes you back to its door
+  pal.addEventListener('click', () => {
+    const door = $(`.door[data-project="${id}"]`, hall);
+    if (!door) return;
+    hall.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    Hall.bring(door).then(() => door.focus({ preventScroll: true }));
+  });
+  // the ×: it waves bye and leaves for the rest of the visit
+  closeBtn.addEventListener('click', async () => {
+    gone = true;
+    store('buddyGone', '1');
+    store('buddy', null);
+    if (!reduceMotion && body.animate) await body.animate([{ rotate: '0deg' }, { rotate: '14deg' }, { rotate: '-12deg' }, { rotate: '0deg' }], { duration: 600 }).finished;
+    show();
+    setTimeout(() => { box.hidden = true; }, 500);
+  });
+
+  small.addEventListener('change', () => { if (mascot) dress(); });
+  document.addEventListener('langchange', label);
+  // still with you after a reload in the same visit
+  const kept = read('buddy');
+  if (kept) join(kept);
 })();
