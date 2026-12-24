@@ -514,10 +514,12 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   text-transform: uppercase;
   color: var(--muted);
 }
+.portrait__cap span { white-space: nowrap; }
 
 @media (max-width: 820px) {
   .hero__grid { grid-template-columns: minmax(0, 1fr); }
   .portrait { width: min(100%, 17rem); justify-self: start; }
+  .portrait__cap { gap: .75rem; letter-spacing: .08em; }
 }
 
 /* ---------- About ---------- */
