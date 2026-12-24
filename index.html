@@ -180,6 +180,11 @@
         <div class="hall">
           <button class="hall__arrow hall__arrow--prev" type="button" data-turn="-1" aria-label="Turn to the previous project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
           <button class="hall__arrow hall__arrow--next" type="button" data-turn="1" aria-label="Turn to the next project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <!-- door sounds: off until you turn them on, remembered for next time (main.js) -->
+          <button class="hall__sound" type="button" aria-pressed="false" aria-label="Door sounds" title="Sound off">
+            <svg class="hall__sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+            <svg class="hall__sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+          </button>
           <div class="hall__row">
             <div class="slot slot--live">
               <span class="sconce" aria-hidden="true"></span>

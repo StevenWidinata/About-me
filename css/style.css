@@ -803,6 +803,32 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .hall__arrow--prev { left: max(1rem, calc((100% - var(--container)) / 2)); }
 .hall__arrow--next { right: max(1rem, calc((100% - var(--container)) / 2)); }
 @media (max-width: 860px) { .hall__arrow { top: auto; bottom: calc(var(--floor) - 58px); width: 40px; height: 40px; } .hall__arrow--prev { left: .75rem; } .hall__arrow--next { right: .75rem; } }
+/* the door-sound toggle: same round button as the arrows, in the hall's top-right corner */
+.hall__sound {
+  position: absolute;
+  top: 1rem;
+  right: max(1rem, calc((100% - var(--container)) / 2));
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(212, 169, 122, .35);
+  border-radius: 50%;
+  background: rgba(14, 12, 10, .8);
+  color: var(--night-text);
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+.hall__sound svg { width: 20px; height: 20px; }
+.hall__sound:hover { border-color: var(--brass-hi); background: #1D1713; }
+.hall__sound:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 3px; }
+.hall__sound:active { transform: scale(.94); }
+.hall__sound-on, .hall__sound[aria-pressed="true"] .hall__sound-off { display: none; }
+.hall__sound[aria-pressed="true"] .hall__sound-on { display: block; }
+.hall__sound[aria-pressed="true"] { color: var(--brass-hi); border-color: rgba(233, 205, 147, .6); }
+@media (max-width: 860px) { .hall__sound { top: .75rem; right: .75rem; width: 40px; height: 40px; } }
 
 /* ---------- Mascots: each project's own character waits by its door ---------- */
 .mascot {
