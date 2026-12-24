@@ -1775,6 +1775,14 @@ html.room-open { overflow: hidden; }
 .footer__replay { display: none; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; }
 .js .footer__replay { display: inline; }
 
+/* Small text links get an invisible hit area of at least 40px high, so they are easy to tap; how they look doesn't change */
+.more__go--duo a, .footer__links a, .footer__links button, .badge__links a { position: relative; }
+.more__go--duo a::after, .footer__links a::after, .footer__links button::after, .badge__links a::after {
+  content: '';
+  position: absolute;
+  inset: -.75rem -.5rem;
+}
+
 /* ---------- Toast ---------- */
 .toast {
   position: fixed;
