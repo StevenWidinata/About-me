@@ -25,12 +25,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <!-- each door's nameplate uses its project's own font, loaded only for those letters -->
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&text=MEWINGACDYZROSL%20&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&text=GLITCH_YPE&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600&text=Sketchy&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&text=ReloAdmitn%20321&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,90,600&text=Xentil&display=swap" rel="stylesheet">
+  <!-- each door's nameplate uses its project's own font, loaded only for those letters and without holding up the first paint -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&text=MEWINGACDYZROSL%20&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&text=GLITCH_YPE&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600&text=Sketchy&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+15&text=ReloAdmitn%20321&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,90,600&text=Xentil&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/style.css">
   <script>
     // Decide whether the 3D intro plays (once per session, not for #links or reduced motion)
@@ -126,7 +126,7 @@
 
           <figure class="portrait reveal-in" style="--i:2">
             <div class="portrait__arch">
-              <img src="assets/portrait.jpg" alt="Steven looking out at the sea" width="610" height="1356">
+              <img src="assets/portrait.jpg" alt="Steven looking out at the sea" width="610" height="1356" fetchpriority="high">
             </div>
             <figcaption class="portrait__cap"><span>Jakarta, ID</span><span>Open to opportunities</span></figcaption>
           </figure>
@@ -166,7 +166,7 @@
               </button>
               <button class="door door--mewing" type="button" data-project="mewing" aria-label="Open the door to Mewing Academy">
                 <span class="door__frame">
-                  <span class="door__inside" style="background-image: url('assets/covers/mewing-academy.jpg')"></span>
+                  <span class="door__inside" data-cover="assets/covers/mewing-academy.webp"></span>
                   <span class="door__leaf">
                     <!-- blue synthwave night: stars, a striped sun, navy mountains and a blue-and-cyan grid -->
                     <svg class="door__art" viewBox="0 0 100 180" aria-hidden="true">
@@ -201,7 +201,7 @@
               </button>
               <button class="door door--zero" type="button" data-project="zero" aria-label="Open the door to ZeroSignal">
                 <span class="door__frame">
-                  <span class="door__inside" style="background-image: url('assets/covers/zerosignal.jpg')"></span>
+                  <span class="door__inside" data-cover="assets/covers/zerosignal.webp"></span>
                   <span class="door__leaf">
                     <!-- cream graph paper, the hero's three stripes, chunky cards with hard shadows -->
                     <svg class="door__art" viewBox="0 0 100 180" aria-hidden="true">
@@ -240,7 +240,7 @@
               </button>
               <button class="door door--glitch" type="button" data-project="glitch" aria-label="Open the door to Glitch Type">
                 <span class="door__frame">
-                  <span class="door__inside" style="background-image: url('assets/covers/glitch-type.jpg')"></span>
+                  <span class="door__inside" data-cover="assets/covers/glitch-type.webp"></span>
                   <span class="door__leaf">
                     <!-- an arcade cabinet: neon trim, the claw over its crates, joystick and buttons -->
                     <svg class="door__art" viewBox="0 0 100 180" aria-hidden="true">
@@ -339,7 +339,7 @@
               </button>
               <button class="door door--sketch" type="button" data-project="sketchy" aria-label="Open the door to Sketchy">
                 <span class="door__frame">
-                  <span class="door__inside" style="background-image: url('assets/covers/sketchy.jpg')"></span>
+                  <span class="door__inside" data-cover="assets/covers/sketchy.webp"></span>
                   <span class="door__leaf">
                     <!-- dotted paper, a door drawn in pen, the site's coloured doodles and the raccoon -->
                     <svg class="door__art door__sketch" viewBox="0 0 100 180" aria-hidden="true">
@@ -423,7 +423,7 @@
               </button>
               <button class="door door--xentinel" type="button" data-project="xentinel" aria-label="Open the door to Xentinel">
                 <span class="door__frame">
-                  <span class="door__inside" style="background-image: url('assets/covers/xentinel.jpg')"></span>
+                  <span class="door__inside" data-cover="assets/covers/xentinel.webp"></span>
                   <span class="door__leaf">
                     <!-- the Antarctic ice edge: low sun, the iceberg's tip above water and most of it below, getting darker with depth -->
                     <svg class="door__art" viewBox="0 0 100 180" aria-hidden="true">
@@ -485,7 +485,7 @@
                 <span class="door__frame">
                   <span class="booth__sign">Reelo</span>
                   <span class="booth__window">
-                    <span class="door__inside" style="background-image: url('assets/covers/reelo.jpg')"></span>
+                    <span class="door__inside" data-cover="assets/covers/reelo.webp"></span>
                     <span class="booth__shutter"></span>
                   </span>
                   <span class="booth__counter"></span>
@@ -504,7 +504,7 @@
               </button>
               <button class="door door--lyso" type="button" data-project="lyso" aria-label="Open the door to Lysogenic">
                 <span class="door__frame">
-                  <span class="door__inside" style="background-image: url('assets/covers/lysogenic.jpg')"></span>
+                  <span class="door__inside" data-cover="assets/covers/lysogenic.webp"></span>
                   <span class="door__leaf">
                     <!-- a microscope slide of the host's blood: red cells, grey host cells, one already infected -->
                     <svg class="door__art" viewBox="0 0 100 180" aria-hidden="true">
@@ -1062,7 +1062,7 @@
 
   <script src="js/i18n.js" defer></script>
   <script src="js/main.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
   <script src="js/space.js" defer></script>
   <script src="js/intro.js" defer></script>
 </body>

@@ -171,7 +171,7 @@ const PROJECTS = {
   mewing: {
     name: 'Mewing Academy',
     kind: 'AI · Education',
-    img: 'assets/covers/mewing-academy.jpg',
+    img: 'assets/covers/mewing-academy.webp',
     host: 'mewing-academy-beta.vercel.app',
     url: 'https://mewing-academy-beta.vercel.app',
     code: 'https://github.com/StevenWidinata/Mewing-Academy',
@@ -186,7 +186,7 @@ const PROJECTS = {
   zero: {
     name: 'ZeroSignal',
     kind: 'Games · Full-stack',
-    img: 'assets/covers/zerosignal.jpg',
+    img: 'assets/covers/zerosignal.webp',
     host: 'zerosignal-three.vercel.app',
     url: 'https://zerosignal-three.vercel.app',
     code: 'https://github.com/StevenWidinata/ZeroSignal',
@@ -202,7 +202,7 @@ const PROJECTS = {
   glitch: {
     name: 'Glitch Type',
     kind: 'Games · Typing',
-    img: 'assets/covers/glitch-type.jpg',
+    img: 'assets/covers/glitch-type.webp',
     host: 'glitch-type.vercel.app',
     url: 'https://glitch-type.vercel.app',
     code: 'https://github.com/StevenWidinata/glitch_type',
@@ -217,7 +217,7 @@ const PROJECTS = {
   sketchy: {
     name: 'Sketchy',
     kind: 'Games · Multiplayer',
-    img: 'assets/covers/sketchy.jpg',
+    img: 'assets/covers/sketchy.webp',
     host: 'sketchy-swart.vercel.app',
     url: 'https://sketchy-swart.vercel.app',
     code: 'https://github.com/StevenWidinata/sketchy',
@@ -233,7 +233,7 @@ const PROJECTS = {
   xentinel: {
     name: 'Xentinel',
     kind: 'Games · Brain battles',
-    img: 'assets/covers/xentinel.jpg',
+    img: 'assets/covers/xentinel.webp',
     host: 'xentinel-ten.vercel.app',
     url: 'https://xentinel-ten.vercel.app',
     code: 'https://github.com/StevenWidinata/xentinel',
@@ -249,7 +249,7 @@ const PROJECTS = {
   reelo: {
     name: 'Reelo',
     kind: 'Android app · Habits',
-    img: 'assets/covers/reelo.jpg',
+    img: 'assets/covers/reelo.webp',
     host: 'stevenwidinata.github.io/reelo-site',
     url: 'https://stevenwidinata.github.io/reelo-site/',
     code: 'https://github.com/OneillAlim/reelo',
@@ -266,7 +266,7 @@ const PROJECTS = {
   lyso: {
     name: 'Lysogenic',
     kind: 'Game · Being built',
-    img: 'assets/covers/lysogenic.jpg',
+    img: 'assets/covers/lysogenic.webp',
     host: 'lysogenic.vercel.app',
     url: 'https://lysogenic.vercel.app',
     code: 'https://github.com/StevenWidinata/Lysogenic',
@@ -385,6 +385,13 @@ const Hall = (() => {
   layout();
   // the mascots' endless idle loops rest while the hall is well out of sight
   new IntersectionObserver(([e]) => hall.classList.toggle('is-away', !e.isIntersecting), { rootMargin: '200px 0px' }).observe(hall);
+  // the covers behind each door load only once the hall is close, so the intro and hero load first
+  const covers = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    covers.disconnect();
+    $$('.door__inside[data-cover]', hall).forEach((el) => { el.style.backgroundImage = `url("${el.dataset.cover}")`; });
+  }, { rootMargin: '300px 0px' });
+  covers.observe(hall);
   return { bring };
 })();
 
