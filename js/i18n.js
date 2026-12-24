@@ -240,6 +240,10 @@ const ID = {
   'Turns your notes and PDFs into AI quizzes that explain every answer.': 'Mengubah catatan dan PDF menjadi kuis AI yang menjelaskan setiap jawaban.',
   'One launchpad for AI tools: write a prompt once, send it to any AI.': 'Satu peluncur untuk alat AI: tulis prompt sekali, kirim ke AI mana pun.',
   'A phone-friendly list of 60+ daily web games, with tier lists.': 'Daftar 60+ game web harian yang nyaman di HP, lengkap dengan tier list.',
+  'Snap a receipt after a group meal and it works out what everyone owes, tax and service included.':
+    'Foto struk setelah makan bareng, lalu Divido menghitung bagian tiap orang, termasuk pajak dan servis.',
+  'Hold trash up to the camera and an in-browser model sorts it into one of seven bins.':
+    'Tunjukkan sampah ke kamera dan model di browser memilahnya ke salah satu dari tujuh tempat sampah.',
   'The website of Toko Usaha Baru, an electronics shop in Pasar Jatinegara, plus its bookkeeping app.':
     'Situs Toko Usaha Baru, toko elektronik di Pasar Jatinegara, beserta aplikasi pembukuannya.',
   'Visit the Toko Usaha Baru website': 'Kunjungi situs Toko Usaha Baru',
