@@ -238,6 +238,8 @@ const ID = {
   'Swipe': 'Geser',
   'Journey constellation': 'Rasi bintang perjalanan',
   'Door sounds': 'Suara pintu',
+  'back to its door': 'kembali ke pintunya',
+  'Dismiss': 'Tutup',
   'Sound on': 'Suara nyala',
   'Sound off': 'Suara mati',
   'Go to': 'Ke',
