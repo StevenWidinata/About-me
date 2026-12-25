@@ -2459,7 +2459,6 @@ html.room-open { overflow: hidden; }
 .stack__event { font-family: var(--font-mono); font-size: .66rem; color: #FFC857; }
 .stack__name { font-size: .72rem; opacity: .8; }
 .stack__rank { margin-top: 10px; font-family: var(--font-display); font-size: 2.5rem; line-height: 1; }
-.stack__semi { font-size: .76rem; opacity: .85; }
 .stack__chart { position: relative; display: block; margin-top: 14px; }
 .stack__seats {
   display: grid;
