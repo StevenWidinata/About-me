@@ -115,9 +115,9 @@ const ID = {
   'Competition badges': 'Badge kompetisi',
   'Four competitions this autumn. Drag a badge to swing it, fling it hard to spin it, and click one to turn it over.':
     'Empat kompetisi di semester ini. Tarik badge untuk mengayunkannya, lempar dengan keras untuk memutarnya, dan klik untuk membaliknya.',
-  'STACK 2026 by GDGoC ITB: finalist with Mercusoar, 6th in the semifinal. Turn the badge over':
-    'STACK 2026 oleh GDGoC ITB: finalis dengan Mercusoar, peringkat 6 di semifinal. Balik badge',
-  '6th in the semifinal': 'Peringkat 6 di semifinal',
+  'STACK 2026 by GDGoC ITB: 2nd place with Mercusoar. Turn the badge over':
+    'STACK 2026 oleh GDGoC ITB: juara 2 dengan Mercusoar. Balik badge',
+  '2nd Place': 'Juara 2',
   'Built Mercusoar': 'Membuat Mercusoar',
   'Team Jonathan Furry': 'Tim Jonathan Furry',
   'Classes': 'Kelas',
