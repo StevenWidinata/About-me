@@ -33,7 +33,7 @@ npx serve .
 - **Solar system:** planet sizes, orbits and painted textures are `PLANETS` and `PAINT` in `js/space.js`, and the explorable space is `BORDER_C` / `BORDER_R`. Comet timing is in `updateComets`. The intro timeline (`T_SWEEP`, `T_GATHER`, `T_READY`) is at the top of `js/intro.js`, and flight speed and the click-to-fly distances are in `updateFly` and `flyTo`.
 - **Indonesian text:** all translations live in `js/i18n.js`. English is the key, Indonesian is the value.
 - **Photo:** `assets/portrait.jpg` (hero) and `assets/profile.jpg` (the photo in the Person data for search engines).
-- **CV:** replace `assets/Steven_Widinata_CV.pdf`. Keep it small: the current one is a single image, scaled to 2304 px wide.
+- **CV:** replace `assets/Steven_Widinata_CV.pdf`. It is a one-page text PDF with links to the certificates. Leave out the phone number and student ID, since anyone can download it.
 - **Share preview:** `assets/og.jpg`, a 1200 x 630 shot of the hero (without the header and buttons). Re-shoot it when the hero changes. The Person data for search engines is the `application/ld+json` block in the `<head>`; `robots.txt` and `sitemap.xml` sit at the root.
 - **Headers:** `vercel.json` caches images for a day and sets a few security headers. The CV is not cached, so a new one shows up straight away.
 
