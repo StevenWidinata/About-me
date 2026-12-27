@@ -358,7 +358,7 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   top: 0;
   z-index: 100;
   border-bottom: 1px solid transparent;
-  transition: background .35s, border-color .35s;
+  transition: border-color .35s; /* the background switches on at once: a fade let the hero show through as it slid under */
 }
 .header.is-scrolled {
   background: var(--header-bg);
