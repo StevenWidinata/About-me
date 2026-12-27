@@ -28,7 +28,8 @@ const Space = (() => {
 
   let renderer;
   try {
-    renderer = new T.WebGLRenderer({ canvas, antialias: !phone, alpha: false, powerPreference: 'high-performance' });
+    // multisampling a full-screen canvas is costly on laptop GPUs; on sharp (high-dpi) screens the edges are fine without it
+    renderer = new T.WebGLRenderer({ canvas, antialias: !phone && (devicePixelRatio || 1) < 1.5, alpha: false, powerPreference: 'high-performance' });
   } catch (e) {
     canvas.hidden = true;
     return none;
@@ -251,6 +252,7 @@ const Space = (() => {
       void main() { gl_FragColor = vec4(vC, vA) * texture2D(map, gl_PointCoord); }`,
     transparent: true, depthWrite: false, blending: T.AdditiveBlending,
   });
+  let border;
   {
     // tiny warm dots along a globe's lines (meridians + parallels), so the curve reads as an edge
     const pts = [], STEP = phone ? 4.5 : 1.5, LINES = 30; // phones never fly, so they get a light version
@@ -269,8 +271,9 @@ const Space = (() => {
     const geo = new T.BufferGeometry();
     geo.setAttribute('position', new T.BufferAttribute(pos, 3));
     geo.setAttribute('tint', new T.BufferAttribute(col, 3));
-    const border = new T.Points(geo, borderMat);
+    border = new T.Points(geo, borderMat);
     border.frustumCulled = false;
+    border.visible = false; // tens of thousands of dots: only drawn while you can fly on the intro
     world.add(border);
   }
 
@@ -356,7 +359,7 @@ const Space = (() => {
   const hooks = new Set();
 
   function size() {
-    const cap = mode === 'site' ? 1.25 : phone ? 1.5 : 2;
+    const cap = mode === 'site' ? 1 : 1.5; // the site's sky is dimmed to half, so it never needs more than 1
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, cap));
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
@@ -382,6 +385,7 @@ const Space = (() => {
     world.rotation.set(0, 0, 0);
     world.position.set(0, 0, 0);
     borderMat.uniforms.uOn.value = 0;
+    border.visible = false;
     if (mode === 'intro') {
       plane.rotation.y = 0;
       camera.position.set(0, 0, CAM_Z);
@@ -393,7 +397,8 @@ const Space = (() => {
   }
 
   /* ---------- loop ---------- */
-  let last = 0, raf = 0, running = false;
+  let last = 0, raf = 0, running = false, scrolledAt = 0;
+  addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
   function render(now) {
     const dt = Math.min(.05, Math.max(0, (now - last) / 1000));
     last = now;
@@ -415,6 +420,8 @@ const Space = (() => {
       // with no comet in flight nothing moves more than a fraction of a pixel a frame, so 30 fps looks the same as 60
       // and halves the GPU work behind the page; comets still get every frame
       if (!comets.length && now - last < 30) return;
+      // while the page scrolls, leave the GPU to the page: the sky barely moves, so it waits until scrolling stops
+      if (!comets.length && now - scrolledAt < 160) return;
     }
     render(now);
   }
@@ -447,6 +454,6 @@ const Space = (() => {
     offFrame: (fn) => hooks.delete(fn),
     sunWorld: (out = new T.Vector3()) => sun.getWorldPosition(out),
     sun, R_SUN, planets, BORDER_C, BORDER_R,
-    showBorder: (on) => { borderMat.uniforms.uOn.value = on ? 1 : 0; },
+    showBorder: (on) => { borderMat.uniforms.uOn.value = on ? 1 : 0; border.visible = on; },
   };
 })();
