@@ -2270,6 +2270,10 @@ html.room-open { overflow: hidden; }
   transition: background-color .2s, border-color .2s;
 }
 .badge__links .badge__turn { margin-top: 0; }
+/* two links next to the turn button: tighter gaps so all three stay on one row */
+.badge__pair { display: flex; gap: 10px; }
+.badge__pair a::after { inset-inline: -5px; }
+.badge__pair + .badge__turn { padding-inline: 8px; white-space: nowrap; }
 .badge__turn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .toy { display: grid; gap: 6px; }
 .toy__label { font-size: .7rem; font-weight: 500; }
