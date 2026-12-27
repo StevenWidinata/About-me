@@ -253,6 +253,8 @@ const ID = {
     'Foto struk setelah makan bareng, lalu Divido menghitung bagian tiap orang, termasuk pajak dan servis.',
   'Hold trash up to the camera and an in-browser model sorts it into one of seven bins.':
     'Tunjukkan sampah ke kamera dan model di browser memilahnya ke salah satu dari tujuh tempat sampah.',
+  'Squeeze your courses out of a toothpaste tube, type in their scores, and it works out your IPS and IPK.':
+    'Keluarkan mata kuliahmu dari tube pasta gigi, isi nilainya, lalu Vgrade menghitung IPS dan IPK kamu.',
   'The website of Toko Usaha Baru, an electronics shop in Pasar Jatinegara, plus its bookkeeping app.':
     'Situs Toko Usaha Baru, toko elektronik di Pasar Jatinegara, beserta aplikasi pembukuannya.',
   'Visit the Toko Usaha Baru website': 'Kunjungi situs Toko Usaha Baru',
