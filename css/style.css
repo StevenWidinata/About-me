@@ -875,6 +875,27 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .mascot--lyso .ly-pupil { transition: translate .2s var(--ease); }
 .mascot--lyso.is-blink .ly-eye { transform: scaleY(.08); }
 .mascot--lyso .bubble { left: 50%; }
+/* Whiff, the Trasher skunk, stands at the door's right foot, facing it (its feet sit at 98% of the drawing's height) */
+.mascot--whiff { width: 88px; left: calc(var(--door-w) - 30px); top: calc(var(--door-top) + var(--door-w) * 1.8 + 8px - 88px); }
+.whiff { display: block; width: 100%; height: auto; overflow: visible; }
+.wf-fur { fill: #36353D; stroke: #7B7984; stroke-width: 2; }
+.wf-paw { fill: #55535E; }
+.wf-stripe { fill: #ECE8DF; }
+.wf-tail { transform-origin: 100px 176px; }
+.wf-head { transform-origin: 80px 112px; }
+.wf-nose { transform-origin: 80px 86px; }
+.wf-tail, .wf-head, .wf-arm { transition: transform .26s var(--ease); }
+.wf-pupils { transition: translate .2s var(--ease); }
+.wf-lids { stroke: none; transform: scaleY(0); transform-origin: 80px 58px; transition: transform 70ms linear; }
+.wf-smile { fill: none; stroke: #17161B; stroke-width: 2.5; stroke-linecap: round; }
+.wf-mouth, .wf-flat, .wf-gasp, .wf-cloud { opacity: 0; }
+.wf-cloud { transform-origin: 168px 40px; }
+.mascot--whiff.is-blink .wf-lids { transform: none; }
+.mascot--whiff.is-sniffing .wf-head { transform: translate(-9px, 1px) rotate(-7deg); }
+.mascot--whiff.is-sniffing .wf-arm-l { transform: rotate(52deg); }
+.mascot--whiff.is-pointing .wf-arm-l { transform: rotate(82deg); }
+.mascot--whiff.is-pointing .wf-tail { transform: rotate(-5deg); }
+.mascot--whiff.is-pointing .wf-mouth { opacity: 1; }
 @media (max-width: 860px) {
   .mascot--pip { width: 54px; left: calc(var(--door-w) - 20px); top: calc(var(--door-top) + var(--door-w) * 1.8 + 6px - 54px * 1.31); }
   .mascot--mewy { --s: 3.2; }
@@ -883,6 +904,10 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   .mascot--raccoon { width: 62px; left: calc(var(--door-w) - 20px); }
   .mascot--reelo { --s: 2.1; left: -14px; top: calc(var(--door-top) + var(--door-w) * 1.8 * .66 - 37px); }
   .mascot--lyso { width: 58px; left: -36px; top: calc(var(--door-top) + var(--door-w) * 1.8 + 6px - 58px * 1.137); }
+  .mascot--whiff { width: 68px; left: calc(var(--door-w) - 24px); top: calc(var(--door-top) + var(--door-w) * 1.8 + 6px - 68px); }
+  .mascot--whiff .bubble { left: auto; right: 0; width: max-content; max-width: 150px; white-space: normal; text-align: left; transform: translate(0, 6px) scale(.96); }
+  .mascot--whiff .bubble::after { left: auto; right: 24px; }
+  .mascot--whiff.is-talking .bubble { transform: none; }
 }
 
 /* what they say when clicked */
@@ -945,6 +970,10 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
   .mascot--raccoon.is-tell { transform: translateX(8px) rotate(2deg); }
   .mascot--pip.is-tell .pip-fl-r { animation: pip-flap .8s var(--ease) both; }
   .mascot--lyso.is-tell .lyso-svg { animation: lyso-hop .75s both; }
+  .mascot--whiff.is-tell .wf-body { animation: wf-stamp .18s ease-in-out 3; }
+  .mascot--whiff.is-tell .wf-tail { transform: rotate(-9deg) scaleY(1.05); }
+  .mascot--whiff.is-tell .wf-cloud { animation: wf-cloud .64s .3s var(--ease) both; }
+  .mascot--whiff.is-sniffing .wf-nose { animation: wf-sniff .3s ease-in-out infinite; }
   .mascot--raccoon.is-drawing .rc-arm-r { animation: rc-draw .15s ease-in-out infinite alternate; }
 }
 @keyframes m-stand { 0%, 100% { transform: none; } 35% { transform: translateY(-5px) scaleY(1.08); } 60% { transform: translateY(-5px); } }
@@ -955,6 +984,10 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 @keyframes m-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-16px); } }
 @keyframes m-roll { 0% { transform: translateX(0); } 45% { transform: translateX(46px); } 100% { transform: translateX(0); } }
 @keyframes m-spin { to { transform: rotate(360deg); } }
+/* Whiff's warning, as on Trasher: three stamps, tail up, and a small green cloud */
+@keyframes wf-stamp { 50% { transform: translateY(-4px); } }
+@keyframes wf-cloud { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: .9; } 100% { opacity: 0; transform: translate(4px, -14px) scale(1.25); } }
+@keyframes wf-sniff { 50% { transform: translateY(-2px) scale(1.12, .92); } }
 /* the hop Lyso does on its own site: squash, spring up, land with a little bounce */
 @keyframes lyso-hop {
   0% { transform: none; animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
@@ -1234,6 +1267,25 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .door--lyso.is-infected .ly-hosts { fill: #8CF2C7; fill-opacity: .28; stroke: #8CF2C7; stroke-opacity: .95; }
 .door--lyso.is-infected .ly-nuclei { fill: #8CF2C7; fill-opacity: .4; }
 
+/* Trasher: the depot's steel bay door, the scan station's screen on it and a signboard for each of the seven trucks */
+.door--trasher { --wood: #2E3034; }
+.door--trasher .door__plate {
+  padding: 5px 11px 4px;
+  border-radius: 3px;
+  background: #EDEDED;
+  box-shadow: 0 0 0 1px #0F0F10, 0 3px 6px rgba(0, 0, 0, .5);
+  font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  text-transform: none;
+  color: #141415;
+}
+.door--trasher .door__knob { right: auto; left: 7%; top: 66%; width: 7px; height: 30px; border-radius: 3px; background: linear-gradient(90deg, #B9C1CA, #6F7277); box-shadow: 0 0 0 1px #0F0F10, 0 3px 5px rgba(0, 0, 0, .5); }
+.tr-sign text { font: 800 6.6px "Big Shoulders Display", "Arial Narrow", sans-serif; letter-spacing: .03em; text-anchor: middle; }
+.tr-sign { transition: opacity .12s; }
+.tr-signs.is-reading .tr-sign:not(.is-on) { opacity: .28; }
+
 /* Reelo: a cinema ticket booth in the app's colours (cream, brown, red, mustard) */
 .door--booth, .door--booth:focus-visible { border-radius: 8px; }
 .door--booth .door__frame {
@@ -1379,6 +1431,9 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
     linear-gradient(#8CF2C7 0 0) 0 50% / 12% 1px no-repeat,
     linear-gradient(#8CF2C7 0 0) 100% 50% / 12% 1px no-repeat;
 }
+/* Trasher: the clip plays on the scan station's own screen */
+.peek--trasher { left: 22%; top: 13.3%; width: 56%; aspect-ratio: 56 / 44; border-radius: 4px; transform: none; }
+.door.is-peeking .peek--trasher { transform: none; }
 /* Reelo: the clip fills the booth window and the shutter rolls up higher to show it */
 .peek--booth { inset: 0; top: 0; left: 0; width: auto; aspect-ratio: auto; border-radius: 0; transform: none; }
 .door--booth.is-peeking .peek { transform: none; }
@@ -1442,6 +1497,27 @@ html.intro-on .reveal-in { animation: none; opacity: 0; }
 .leader::after { width: 60cqmin; opacity: .6; }
 .leader__hand { position: absolute; left: 50%; top: 50%; width: 2px; height: 38cqmin; margin-left: -1px; transform-origin: 50% 0; background: #F2B544; }
 .leader__num { position: relative; font-family: "Jersey 15", var(--font-mono); font-size: 46cqmin; line-height: 1; color: #F5EBDD; }
+/* Trasher: the scan square on the door, the crumpled door, and the truck that takes it away */
+.fx-reticle { position: absolute; inset: 16% 9% 5%; z-index: 3; color: #EDEDED; pointer-events: none; }
+.fx-reticle i, .portal__reticle i { position: absolute; width: 22px; height: 22px; border: 0 solid currentColor; }
+:is(.fx-reticle, .portal__reticle) i:nth-child(1) { left: 0; top: 0; border-width: 3px 0 0 3px; border-top-left-radius: 5px; }
+:is(.fx-reticle, .portal__reticle) i:nth-child(2) { right: 0; top: 0; border-width: 3px 3px 0 0; border-top-right-radius: 5px; }
+:is(.fx-reticle, .portal__reticle) i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 5px; }
+:is(.fx-reticle, .portal__reticle) i:nth-child(4) { right: 0; bottom: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 5px; }
+/* the verdict covers the nameplate for a moment */
+.fx-reticle b { position: absolute; left: 50%; top: 44.3%; padding: 8px 11px; border-radius: 4px; background: #0F0F10; font: 500 13px/1.2 "IBM Plex Mono", var(--font-mono); white-space: nowrap; transform: translate(-50%, -50%); opacity: 0; }
+.fx-reticle.is-sure { color: #B9C1CA; }
+.fx-reticle.is-sure b { opacity: 1; }
+.fx-ball { position: absolute; left: 0; z-index: 5; pointer-events: none; }
+.fx-ball .fx-slice { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.fx-folds { position: absolute; inset: 0; z-index: 3; opacity: 0; }
+.fx-folds svg { display: block; width: 100%; height: 100%; }
+.fx-truck { position: absolute; z-index: 6; pointer-events: none; }
+.fx-truck svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fx-truck text { font: 800 21px "Big Shoulders Display", "Arial Narrow", sans-serif; }
+.tr-wheel { transform-box: fill-box; transform-origin: center; }
+.portal__reticle { position: absolute; inset: 14px; color: #EDEDED; }
+.portal__reticle i { width: 32px; height: 32px; }
 /* Lysogenic: the scan ring, the lytic burst and the copies */
 .fx-scan { position: absolute; z-index: 4; pointer-events: none; }
 .fx-scan svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -1583,6 +1659,8 @@ html.room-open { overflow: hidden; }
 .room[data-theme="reelo"] .room__say { right: 7%; bottom: 48px; }
 .room__mascot .mascot--lyso { width: 84px; left: -30px; bottom: -22px; }
 .room[data-theme="lyso"] .room__say { left: 92px; bottom: 58px; }
+.room__mascot .mascot--whiff { width: 104px; right: -34px; bottom: -22px; }
+.room[data-theme="trasher"] .room__say { right: 78px; bottom: 52px; }
 @media (max-width: 860px) {
   .room__shot { margin-top: 2.25rem; }
   .room__say { max-width: 70%; padding: .55rem .7rem; font-size: .8rem; }
@@ -1594,6 +1672,8 @@ html.room-open { overflow: hidden; }
   .room[data-theme="xentinel"] .room__say { right: 34px; bottom: 74px; }
   .room__mascot .mascot--lyso { width: 64px; left: -6px; bottom: -16px; }
   .room[data-theme="lyso"] .room__say { left: 76px; bottom: 56px; }
+  .room__mascot .mascot--whiff { width: 76px; right: -8px; bottom: -16px; }
+  .room[data-theme="trasher"] .room__say { right: 70px; bottom: 44px; }
 }
 
 /* Mewing Academy: blue synthwave night over a blue-and-cyan grid, pixel type, a yellow PRESS START button */
@@ -1807,6 +1887,31 @@ html.room-open { overflow: hidden; }
 .room[data-theme="lyso"] .btn--ghost { border: 1px solid rgba(243, 235, 221, .14); background: linear-gradient(180deg, #48233A, #36182B); color: #F3EBDD; box-shadow: 0 4px 0 #12060D, inset 0 1px 0 rgba(255, 255, 255, .12); }
 .room[data-theme="lyso"] .btn--ghost:hover { color: #8CF2C7; }
 
+/* Trasher: the depot at night: graphite, off-white, and colour only on the seven truck signs beside the points */
+.room[data-theme="trasher"] {
+  --bg: #141415; --surface: #19191B; --text: #EDEDED; --muted: #A1A1A6; --border: rgba(237, 237, 237, .1); --border-strong: rgba(237, 237, 237, .24);
+  --accent: #EDEDED; --on-accent: #141415; --focus: #EDEDED;
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif; --font-body: "IBM Plex Sans", system-ui, sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --say-bg: #EDEDED; --say-fg: #141415; --say-r: 8px;
+  background: linear-gradient(180deg, #141415, #1A1B1D);
+}
+.room[data-theme="trasher"] .room__back,
+.room[data-theme="trasher"] .room__kind,
+.room[data-theme="trasher"] .eyebrow { letter-spacing: 0; text-transform: none; font-size: .85rem; }
+.room[data-theme="trasher"] .room__back { border-radius: 8px; }
+.room[data-theme="trasher"] .room__title { font-weight: 800; font-size: clamp(3.2rem, 6.6vw, 5rem); line-height: .95; letter-spacing: 0; }
+.room[data-theme="trasher"] .browser { border: 0; border-radius: 14px; padding: 0 10px 10px; background: #1F2022; box-shadow: inset 0 0 0 1px rgba(237, 237, 237, .08), 0 30px 60px -20px rgba(0, 0, 0, .8); }
+.room[data-theme="trasher"] .browser__bar { border-bottom: 0; }
+.room[data-theme="trasher"] .browser img { border-radius: 6px; }
+.room[data-theme="trasher"] .room__points li { --sign: #5F9E4A; padding-left: 1.75rem; }
+.room[data-theme="trasher"] .room__points li:nth-child(2) { --sign: #E8C547; }
+.room[data-theme="trasher"] .room__points li:nth-child(3) { --sign: #4A86CF; }
+.room[data-theme="trasher"] .room__points li:nth-child(4) { --sign: #D9534A; }
+.room[data-theme="trasher"] .room__points li::before { left: 0; top: .5em; width: 16px; height: 9px; border-radius: 2px; background: var(--sign); transform: none; }
+.room[data-theme="trasher"] .chips li { border-radius: 6px; border-color: var(--border); background: #232325; color: var(--text); }
+.room[data-theme="trasher"] .btn { border-radius: 8px; font-weight: 500; }
+.room[data-theme="trasher"] .btn--ghost { border-color: transparent; background: #232325; box-shadow: inset 0 0 0 1px rgba(237, 237, 237, .1); }
+.room[data-theme="trasher"] .btn--ghost:hover { background: #2A2A2D; }
 
 /* ---------- Link to the 3D gallery of every project ---------- */
 .gallery-link {

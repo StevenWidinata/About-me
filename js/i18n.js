@@ -224,6 +224,18 @@ const ID = {
   'Counts new reels, not swipes, so scrolling back never counts twice': 'Menghitung reels baru, bukan geseran, jadi scroll balik tidak pernah terhitung dua kali',
   'Four pixel mascots, one for each app, with five moods': 'Empat maskot pixel, satu untuk tiap aplikasi, dengan lima suasana hati',
   'No internet permission: your data never leaves the phone': 'Tanpa izin internet: datamu tidak pernah keluar dari HP',
+  // Trasher
+  'Open the door to Trasher': 'Buka pintu ke Trasher',
+  'AI · Recycling': 'AI · Daur ulang',
+  'Whiff, the Trasher skunk. Say hi and open the door': 'Whiff, sigung Trasher. Sapa dan buka pintunya',
+  "Hold it up. I'll sniff it out.": 'Angkat sampahnya. Biar aku endus.',
+  Metal: 'Logam',
+  'A garbage sorting station that runs in your browser. Hold a piece of trash up to the camera and an on-device model works out what it is, throws it in the right truck and sends the truck off.':
+    'Stasiun pemilah sampah yang berjalan di browser. Tunjukkan sampah ke kamera, lalu model di perangkatmu mengenalinya, melemparnya ke truk yang tepat, dan truknya pun berangkat.',
+  'Seven trucks: organic, plastic, paper, glass, metal, e-waste and residual': 'Tujuh truk: organik, plastik, kertas, kaca, logam, limbah elektronik, dan residu',
+  'Camera frames never leave the device': 'Gambar kamera tidak pernah keluar dari perangkat',
+  'Trained on about 70,000 photos, most of them taken in real places': 'Dilatih dengan sekitar 70.000 foto, sebagian besar diambil di tempat nyata',
+  'Correct a wrong pick and the station learns from it': 'Betulkan pilihan yang salah dan stasiunnya belajar dari situ',
   // Lysogenic
   'Open the door to Lysogenic': 'Buka pintu ke Lysogenic',
   'Game · Being built': 'Game · Sedang dibuat',
@@ -251,8 +263,6 @@ const ID = {
   'A phone-friendly list of 60+ daily web games, with tier lists.': 'Daftar 60+ game web harian yang nyaman di HP, lengkap dengan tier list.',
   'Snap a receipt after a group meal and it works out what everyone owes, tax and service included.':
     'Foto struk setelah makan bareng, lalu Divido menghitung bagian tiap orang, termasuk pajak dan servis.',
-  'Hold trash up to the camera and an in-browser model sorts it into one of seven bins.':
-    'Tunjukkan sampah ke kamera dan model di browser memilahnya ke salah satu dari tujuh tempat sampah.',
   'Squeeze your courses out of a toothpaste tube, type in their scores, and it works out your IPS and IPK.':
     'Keluarkan mata kuliahmu dari tube pasta gigi, isi nilainya, lalu Vgrade menghitung IPS dan IPK kamu.',
   'Track every internship application from wishlist to offer, with deadlines, follow-ups and a job-link reader.':

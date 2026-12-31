@@ -371,6 +371,22 @@ const PROJECTS = {
     ],
     tech: ['Unity 6', 'C#', 'WebGL', 'Canvas 2D', 'GSAP'],
   },
+  trasher: {
+    name: 'Trasher',
+    kind: 'AI · Recycling',
+    img: 'assets/covers/trasher.webp',
+    host: 'trasher-seven.vercel.app',
+    url: 'https://trasher-seven.vercel.app',
+    code: 'https://github.com/StevenWidinata/trasher',
+    desc: 'A garbage sorting station that runs in your browser. Hold a piece of trash up to the camera and an on-device model works out what it is, throws it in the right truck and sends the truck off.',
+    points: [
+      'Seven trucks: organic, plastic, paper, glass, metal, e-waste and residual',
+      'Camera frames never leave the device',
+      'Trained on about 70,000 photos, most of them taken in real places',
+      'Correct a wrong pick and the station learns from it',
+    ],
+    tech: ['React', 'TypeScript', 'ONNX Runtime Web', 'WebGPU', 'PyTorch'],
+  },
 };
 
 /* ---------- The hall: doors on a curved wall; drag, swipe, arrows or keys turn the room ---------- */
@@ -499,6 +515,7 @@ const CAST = {
   raccoon: { look: 'eyes', pupils: '.rc-pupils', reach: 4.5, line: "Draw badly. I'll judge." },
   pip: { blink: 'eyes', look: 'eyes', pupils: '.pip-eyes', reach: 3, line: "I'm Pip. I keep score." },
   lyso: { blink: 'eyes', look: 'eyes', pupils: '.ly-pupil', reach: 4.5, line: "Shh. The body hasn't noticed me yet." },
+  whiff: { blink: 'eyes', look: 'eyes', pupils: '.wf-pupils', reach: 4, line: "Hold it up. I'll sniff it out." },
 };
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1076,6 +1093,123 @@ ENTRANCES.lyso = {
   portalMs: { short: 640, long: 900 },
 };
 
+// Trasher: the door gets sorted like anything else held up to the station. It is scanned, the board
+// runs down its seven signs and stops at METAL, then the door crumples up and leaves in the metal truck
+const TRUCK = '<svg viewBox="0 0 200 104"><path d="M20 14H128V76H8V30Z" fill="#2f4a6b"/><path d="M8 30 20 14h6L14 30v46H8ZM122 14h6v62h-6Z" fill="#253b56"/><rect x="26" y="8" width="40" height="7" rx="1.5" fill="#101011"/><rect x="24" y="6" width="44" height="3" rx="1.5" fill="#2a2a2c"/><rect x="30" y="28" width="88" height="34" rx="3" fill="#b9c1ca"/><text x="74" y="52" text-anchor="middle" fill="#14171a">METAL</text><path d="M132 32h30q8 0 12 9l10 19v20h-52Z" fill="#2f4a6b"/><path d="M150 38h11q5 0 8 6l6 12h-25Z" fill="#1c262d"/><rect x="180" y="62" width="5" height="5" rx="1" fill="#e9e3c9"/><rect x="6" y="76" width="182" height="8" rx="2" fill="#1b1b1c"/><rect x="182" y="76" width="8" height="9" rx="2" fill="#2b2b2d"/>' + [38, 66, 154].map((x) => `<g class="tr-wheel"><circle cx="${x}" cy="88" r="12" fill="#111112"/><circle cx="${x}" cy="88" r="6.5" fill="#6f7277"/><path d="M${x} 82v12M${x - 6} 88h12" stroke="#3a3c40" stroke-width="2"/></g>`).join('') + '</svg>';
+const CORNERS = '<i></i><i></i><i></i><i></i>';
+// the scan square closes in on the door while the board looks for the right truck
+const scanDoor = async (ctx, ms) => {
+  const frame = $('.door__frame', ctx.door), signs = $$('.tr-sign', ctx.door), board = $('.tr-signs', ctx.door);
+  const box = fxEl(ctx, 'fx-reticle', frame);
+  box.innerHTML = `${CORNERS}<b></b>`;
+  box.animate([{ transform: 'scale(1.25)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: ms * .4, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+  addCls(ctx, board, 'is-reading');
+  for (let i = 0; i < 5; i++) {
+    signs.forEach((s) => s.classList.remove('is-on'));
+    addCls(ctx, signs[i], 'is-on');
+    await wait(ms / 5);
+  }
+  addCls(ctx, box, 'is-sure');
+  $('b', box).textContent = `${t('Metal')} 98%`;
+};
+const driveTruck = (ctx) => {
+  const slot = ctx.door.closest('.slot'), frame = $('.door__frame', ctx.door), w = frame.offsetWidth * .92;
+  const el = fxEl(ctx, 'fx-truck', slot);
+  el.innerHTML = TRUCK;
+  Object.assign(el.style, { width: px(w), left: px(frame.offsetWidth * .04), top: px(ctx.door.offsetTop + frame.offsetHeight - w * .5 + 6) });
+  const go = (from, to, ms, easing, opacity) => {
+    $$('.tr-wheel', el).forEach((g) => g.animate([{ transform: 'none' }, { transform: `rotate(${Math.round((to - from) / 100 * w / 12 * 57)}deg)` }], { duration: ms, easing, fill: 'forwards' }));
+    return el.animate([{ transform: `translateX(${from}%)`, opacity: opacity[0] }, { opacity: 1, offset: opacity[2] }, { transform: `translateX(${to}%)`, opacity: opacity[1] }], { duration: ms, easing, fill: 'both' }).finished;
+  };
+  return {
+    arrive: (ms) => go(-90, 0, ms, 'cubic-bezier(.2,.6,.3,1)', [0, 1, .4]),
+    load: () => $('svg', el).animate([{ transform: 'none' }, { transform: 'translateY(4px)' }, { transform: 'translateY(-1px)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }),
+    leave: (ms) => go(0, 130, ms, 'cubic-bezier(.6,0,.9,.5)', [1, 0, .6]),
+  };
+};
+// the steel folds in on itself: every corner of the sheet moves in by its own amount, and creases catch the light
+const crumple = (ctx, ms) => {
+  const frame = $('.door__frame', ctx.door), leaf = $('.door__leaf', ctx.door), slot = ctx.door.closest('.slot');
+  const w = frame.offsetWidth, h = frame.offsetHeight, ball = fxEl(ctx, 'fx-ball door--trasher', slot);
+  Object.assign(ball.style, { width: px(w), height: px(h), top: px(ctx.door.offsetTop) });
+  const sheet = leaf.cloneNode(true);
+  sheet.classList.add('fx-slice');
+  $('.peek', sheet)?.remove();
+  const folds = document.createElement('span');
+  folds.className = 'fx-folds';
+  folds.innerHTML = '<svg viewBox="0 0 100 180" preserveAspectRatio="none"><path fill="#6F7277" fill-opacity=".5" d="M0 0H100V180H0Z"/><path fill="#DDE1E6" fill-opacity=".5" d="M20 30 52 62 14 92ZM60 20 88 66 52 62ZM52 62 78 104 40 110ZM14 128 40 110 46 156ZM78 104 90 140 62 150Z"/><path fill="#232427" fill-opacity=".55" d="M20 30 60 20 52 62ZM88 66 78 104 52 62ZM14 92 52 62 40 110ZM14 92 40 110 14 128ZM40 110 78 104 62 150ZM46 156 40 110 62 150Z"/></svg>';
+  sheet.append(folds);
+  ball.append(sheet);
+  addCls(ctx, ctx.door, 'is-gone');
+  $('.fx-reticle', ctx.door)?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+  // 16 points round the arch, then pulled in unevenly
+  const edge = [[0, 28], [4, 17], [15, 8], [32, 2], [50, 0], [68, 2], [85, 8], [96, 17], [100, 28], [100, 55], [100, 78], [100, 100], [66, 100], [33, 100], [0, 100], [0, 62]];
+  const shape = (k) => `polygon(${edge.map(([x, y], i) => { const d = k * (i % 2 ? 1 : .55); return `${(x + (50 - x) * d).toFixed(1)}% ${(y + (50 - y) * d).toFixed(1)}%`; }).join(',')})`;
+  folds.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms * .5, easing: 'steps(3, end)', fill: 'forwards' });
+  sheet.animate([
+    { clipPath: shape(0), transform: 'none' },
+    { clipPath: shape(.16), transform: 'scale(.86, .74) rotate(-3deg)', offset: .3 },
+    { clipPath: shape(.26), transform: 'scale(.6, .4) rotate(5deg)', offset: .62 },
+    { clipPath: shape(.3), transform: 'scale(.34, .19) rotate(-4deg)' },
+  ], { duration: ms, easing: 'cubic-bezier(.5,0,.4,1)', fill: 'forwards' });
+  return wait(ms).then(() => ({
+    // up in an arc and down into the hopper, at the back of the truck
+    toss: (ms2) => {
+      const dx = -w * .24, dy = h * .5 - w * .46;
+      return ball.animate([
+        { transform: 'none', easing: 'cubic-bezier(.2,.6,.5,1)' },
+        { transform: `translate(${px(dx * .5)}, ${px(-h * .2)}) rotate(-120deg) scale(.9)`, offset: .42, easing: 'cubic-bezier(.5,0,.8,.5)' },
+        { transform: `translate(${px(dx)}, ${px(dy)}) rotate(-250deg) scale(.55)` },
+      ], { duration: ms2, fill: 'forwards' }).finished.then(() => { ball.style.visibility = 'hidden'; });
+    },
+  }));
+};
+// the room opens through the station's scan square
+const scanPortal = (ctx, portal, ms) => {
+  const box = document.createElement('div');
+  box.className = 'portal__reticle';
+  box.innerHTML = CORNERS;
+  portal.append(box);
+  box.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: ms, fill: 'forwards' });
+};
+ENTRANCES.trasher = {
+  short: async (ctx) => {
+    if (ctx.mascot) addCls(ctx, ctx.mascot, 'is-pointing');
+    const truck = driveTruck(ctx);
+    await scanDoor(ctx, 340);
+    truck.arrive(360);
+    await wait(140);
+    const ball = await crumple(ctx, 280);
+    await ball.toss(280);
+    truck.load();
+    truck.leave(460);
+    if (ctx.mascot) ctx.mascot.classList.remove('is-pointing');
+    await walkIn(ctx, 300, 14);
+  },
+  long: async (ctx) => {
+    say(ctx);
+    addCls(ctx, ctx.mascot, 'is-sniffing');
+    await scanDoor(ctx, 900);
+    ctx.mascot.classList.remove('is-sniffing');
+    addCls(ctx, ctx.mascot, 'is-pointing');
+    await wait(260);
+    hush(ctx);
+    const truck = driveTruck(ctx);
+    truck.arrive(460);
+    await wait(160);
+    const ball = await crumple(ctx, 420);
+    await ball.toss(400);
+    truck.load();
+    await wait(140);
+    truck.leave(560);
+    await wait(120);
+    ctx.mascot.classList.remove('is-pointing');
+    await walkIn(ctx, 380, 16);
+  },
+  onPortal: scanPortal,
+  portalMs: { short: 600, long: 760 },
+};
+
 /* ---------- Each room's own fonts ----------
    Their styles are added once, when the hall first comes into view and the browser is idle
    (adding a stylesheet mid-animation would restyle the whole page); a room's font files are
@@ -1088,8 +1222,9 @@ const ROOM_FONTS = {
   xentinel: ['700 1em "Bricolage Grotesque"', '"Figtree"', '600 1em "Figtree"'],
   reelo: ['"Jersey 15"', '"Rubik"', '500 1em "Rubik"'],
   lyso: ['600 1em "Fraunces"', '"Atkinson Hyperlegible Next"', '700 1em "Atkinson Hyperlegible Next"', '"Atkinson Hyperlegible Mono"'],
+  trasher: ['800 1em "Big Shoulders Display"', '"IBM Plex Sans"', '500 1em "IBM Plex Sans"', '"IBM Plex Mono"'],
 };
-const ROOM_FONT_CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Atkinson+Hyperlegible+Mono&family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Caveat:wght@600&family=DynaPuff:wght@600&family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..700,100,1&family=Jersey+15&family=Orbitron:wght@700;900&family=Press+Start+2P&family=Rubik:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap';
+const ROOM_FONT_CSS = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@800&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500&family=Atkinson+Hyperlegible+Mono&family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Caveat:wght@600&family=DynaPuff:wght@600&family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..700,100,1&family=Jersey+15&family=Orbitron:wght@700;900&family=Press+Start+2P&family=Rubik:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap';
 let roomFontCss = null;
 const addRoomFontCss = () => {
   if (!roomFontCss) {
@@ -1147,7 +1282,7 @@ const Room = (() => {
     box.replaceChildren();
     if (!from) return;
     const m = from.cloneNode(true);
-    m.classList.remove('is-talking', 'is-trick', 'is-tell', 'is-out', 'is-drawing', 'is-blink');
+    m.classList.remove('is-talking', 'is-trick', 'is-tell', 'is-out', 'is-drawing', 'is-blink', 'is-sniffing', 'is-pointing');
     [m, ...$$('[style]', m)].forEach((el) => el.removeAttribute('style'));
     $('.bubble', m)?.remove();
     m.setAttribute('aria-label', t('Hear the next key point'));
@@ -1218,7 +1353,7 @@ const Room = (() => {
     // behind the room, the mascot goes back to its post
     current.stops.forEach((stop) => stop());
     current.anims.forEach((a) => a.cancel());
-    if (mascot) { mascot.classList.remove('is-talking', 'is-trick', 'is-out', 'is-drawing'); spriteFrame(mascot, 0); }
+    if (mascot) { mascot.classList.remove('is-talking', 'is-trick', 'is-out', 'is-drawing', 'is-sniffing', 'is-pointing'); spriteFrame(mascot, 0); }
     busy = false;
   };
 
@@ -1910,6 +2045,14 @@ $$('.hall .slot').forEach((slot) => {
       { translate: '0 -8px', scale: '1.08 .94', offset: .7 },
       { translate: '0 0', scale: '1', opacity: 1 },
     ] },
+    // waddles in from the right, rocking from foot to foot
+    whiff: { ms: DUR + 200, frames: [
+      { translate: '130px 0', rotate: '0deg', opacity: 0 },
+      { translate: '98px -4px', rotate: '7deg', opacity: 1, offset: .25 },
+      { translate: '65px 0', rotate: '-6deg', offset: .5 },
+      { translate: '30px -4px', rotate: '6deg', offset: .75 },
+      { translate: '0 0', rotate: '0deg', opacity: 1 },
+    ] },
   };
 
   const arrive = (m, delay = 0) => {
@@ -2057,6 +2200,13 @@ $$('.hall .slot').forEach((slot) => {
       noise(t + .17, .04, { freq: 1800, q: 1.5, peak: .5, attack: .001, decay: .05 });
       tone('sine', 950, t + .17, { peak: .4, attack: .002, decay: .14, to: 300, glide: .12 });
     },
+    // Trasher: the scanner's two beeps, steel crumpling, and the thud of it landing in the truck
+    trasher: (t) => {
+      tone('sine', 880, t, { peak: .3, decay: .07 });
+      tone('sine', 1320, t + .3, { peak: .3, decay: .1 });
+      [.4, .45, .52, .57, .64].forEach((d, i) => noise(t + d, .05, { freq: 1500 + (i % 3) * 900, q: 1.8, peak: .45, attack: .002, decay: .05 }));
+      tone('triangle', 150, t + .98, { peak: .7, attack: .003, decay: .22, to: 60, glide: .14 });
+    },
   };
 
   const render = () => {
@@ -2071,7 +2221,7 @@ $$('.hall .slot').forEach((slot) => {
     if (on) { audio(); const n = ctx.currentTime + .02; master.gain.setValueAtTime(.22, n); tone('sine', 660, n, { peak: .25, decay: .08 }); tone('sine', 990, n + .08, { peak: .25, decay: .12 }); }
   });
   // evens them out: each one peaks at about the same (quiet) level
-  const LEVEL = { mewing: 3.2, zero: 1.2, glitch: 1.7, sketchy: 3, xentinel: 1.3, reelo: 3, lyso: 1.2 };
+  const LEVEL = { mewing: 3.2, zero: 1.2, glitch: 1.7, sketchy: 3, xentinel: 1.3, reelo: 3, lyso: 1.2, trasher: 1.5 };
   hall.addEventListener('enter', (e) => {
     const play = on && SOUNDS[e.detail.id];
     if (!play) return;
